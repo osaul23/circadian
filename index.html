@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Circadian" />
+  <meta name="theme-color" content="#000000" />
+  <title>Circadian</title>
+  <style>
+    :root {
+      --bg-base: #000000;
+      --bg-surface: rgba(28, 28, 30, 0.84);
+      --bg-surface-elevated: rgba(44, 44, 46, 0.74);
+      --bg-surface-done: rgba(22, 34, 30, 0.78);
+      --bg-sheet: #1C1C1E;
+      --bg-grouped: rgba(44, 44, 46, 0.58);
+      --hairline: rgba(255, 255, 255, 0.11);
+      --hairline-strong: rgba(255, 255, 255, 0.18);
+      --label-primary: #FFFFFF;
+      --label-secondary: rgba(235, 235, 245, 0.68);
+      --label-tertiary: rgba(235, 235, 245, 0.42);
+      --accent-cyan: #5AC8FA;
+      --accent-indigo: #818CF8;
+      --accent-blue: #0A84FF;
+      --accent-green: #30D158;
+      --accent-amber: #FFD60A;
+      --accent-red: #FF453A;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-base);
+      color: var(--label-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font-family: var(--font-sans); }
+
+    .top-bar {
+      position: sticky; top: 0; z-index: 40;
+      padding: calc(var(--safe-top) + 8px) 16px 12px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .top-bar-inner { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .title-stack { display: flex; flex-direction: column; gap: 2px; }
+    .date-subtitle { font-size: 13px; font-weight: 600; color: var(--label-secondary); letter-spacing: -0.01em; }
+    .main-title-line { display: flex; align-items: center; gap: 10px; }
+    .main-title { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+    .jump-today-pill {
+      min-height: 30px; padding: 4px 11px; border-radius: 999px;
+      border: 0.5px solid rgba(90, 200, 250, 0.35);
+      background: rgba(90, 200, 250, 0.14); color: var(--accent-cyan);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .settings-btn {
+      width: 44px; height: 44px; border-radius: 999px;
+      border: 0.5px solid var(--hairline); background: var(--bg-surface);
+      color: var(--label-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: transform 0.2s var(--spring), background 0.2s ease, color 0.2s ease;
+    }
+    .settings-btn:active { transform: scale(0.92); background: var(--bg-surface-elevated); color: var(--label-primary); }
+
+    .week-pills { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .day-pill {
+      min-height: 46px; border-radius: 14px;
+      border: 0.5px solid var(--hairline); background: rgba(28, 28, 30, 0.56);
+      color: var(--label-secondary);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 6px 2px; cursor: pointer;
+      transition: all 0.22s var(--spring);
+    }
+    .day-pill:active { transform: scale(0.94); }
+    .day-pill.selected { background: var(--label-primary); border-color: var(--label-primary); color: #000000; box-shadow: 0 4px 16px rgba(255,255,255,0.14); }
+    .day-pill.day-complete:not(.selected) { border-color: rgba(48, 209, 88, 0.35); background: rgba(48, 209, 88, 0.1); }
+    .day-pill-label { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+    .day-pill-dot { width: 4.5px; height: 4.5px; border-radius: 999px; background: transparent; }
+    .day-pill.scalp-day .day-pill-dot { background: var(--accent-cyan); }
+    .day-pill.selected.scalp-day .day-pill-dot { background: var(--accent-blue); }
+
+    .main-container {
+      max-width: 640px; margin: 0 auto;
+      padding: 16px 16px calc(var(--safe-bottom) + 36px);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .alignment-card {
+      border-radius: 24px; background: var(--bg-surface);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--hairline); overflow: hidden;
+    }
+    .alignment-header { padding: 16px 18px 4px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .alignment-title-group { display: flex; flex-direction: column; gap: 3px; }
+    .alignment-eyebrow { font-size: 13px; font-weight: 600; color: var(--label-secondary); }
+    .alignment-percent { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .alignment-meta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+      border-radius: 999px; background: rgba(255,255,255,0.07);
+      border: 0.5px solid var(--hairline); font-size: 12px; font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .completion-count { font-size: 12.5px; font-weight: 500; color: var(--label-secondary); font-variant-numeric: tabular-nums; }
+    .visualizer-wrap { position: relative; width: 100%; height: 156px; }
+    #alignmentCanvas { display: block; width: 100%; height: 156px; }
+    .up-next-footer {
+      padding: 12px 16px; border-top: 0.5px solid var(--hairline);
+      background: rgba(255,255,255,0.025);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .up-next-pill {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+      background: transparent; border: none; padding: 4px 0; min-height: 44px;
+      color: inherit; text-align: left; cursor: pointer;
+    }
+    .up-next-badge {
+      flex-shrink: 0; padding: 4px 9px; border-radius: 999px;
+      background: rgba(90, 200, 250, 0.14); color: var(--accent-cyan);
+      font-size: 11.5px; font-weight: 600;
+    }
+    .up-next-badge.complete { background: rgba(48, 209, 88, 0.16); color: var(--accent-green); }
+    .up-next-label { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .up-next-done-btn {
+      flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 999px;
+      border: none; background: var(--accent-blue); color: #FFFFFF;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+
+    .routine-list { display: flex; flex-direction: column; gap: 10px; }
+    .block-card {
+      border-radius: 20px; background: var(--bg-surface);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--hairline); overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+    }
+    .block-card.is-done { background: var(--bg-surface-done); border-color: rgba(48, 209, 88, 0.26); }
+    .block-card.is-skipped { opacity: 0.64; }
+    .block-header-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
+    .check-btn {
+      width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; padding: 0;
+    }
+    .check-ring {
+      width: 26px; height: 26px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.03);
+      display: flex; align-items: center; justify-content: center; color: transparent;
+      transition: all 0.24s var(--bounce);
+    }
+    .block-card.is-done .check-ring { background: var(--accent-green); border-color: var(--accent-green); color: #000000; }
+    .block-main-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .block-time-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .block-time { font-size: 13px; font-weight: 600; color: var(--accent-cyan); font-variant-numeric: tabular-nums; }
+    .block-duration { font-size: 12.5px; font-weight: 500; color: var(--label-tertiary); font-variant-numeric: tabular-nums; }
+    .flex-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(129, 140, 248, 0.16); color: var(--accent-indigo); }
+    .berberine-mode-pill {
+      min-height: 28px; padding: 3px 10px; border-radius: 999px;
+      border: 0.5px solid var(--hairline-strong); background: rgba(255,255,255,0.08);
+      color: var(--label-secondary); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .berberine-mode-pill.active-3x { background: rgba(90, 200, 250, 0.16); border-color: rgba(90, 200, 250, 0.4); color: var(--accent-cyan); }
+    .block-title { margin: 0; font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.28; }
+    .block-card.is-done .block-title { color: var(--label-secondary); text-decoration: line-through; text-decoration-color: rgba(235, 235, 245, 0.34); }
+    .block-submeta { font-size: 12.5px; color: var(--label-secondary); font-variant-numeric: tabular-nums; }
+    .chevron-btn {
+      width: 44px; height: 44px; border: none; background: transparent; color: var(--label-tertiary);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;
+      transition: transform 0.24s var(--spring);
+    }
+    .block-card.is-expanded .chevron-btn { transform: rotate(180deg); color: var(--label-secondary); }
+
+    .inline-timer-bar {
+      margin: 0 16px 14px; padding: 10px 14px; border-radius: 14px;
+      background: rgba(90, 200, 250, 0.11); border: 0.5px solid rgba(90, 200, 250, 0.32);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .inline-timer-bar.scalp-timer { background: rgba(129, 140, 248, 0.13); border-color: rgba(129, 140, 248, 0.36); }
+    .timer-text-stack { display: flex; flex-direction: column; gap: 1px; }
+    .timer-caption { font-size: 11.5px; font-weight: 600; color: var(--label-secondary); }
+    .timer-readout { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .timer-actions { display: flex; align-items: center; gap: 6px; }
+    .timer-pill-btn {
+      min-height: 36px; padding: 0 12px; border-radius: 999px;
+      border: 0.5px solid var(--hairline-strong); background: rgba(255,255,255,0.1);
+      color: var(--label-primary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+
+    .block-details { display: none; padding: 4px 16px 16px; border-top: 0.5px solid var(--hairline); }
+    .block-card.is-expanded .block-details { display: block; }
+    .checklist-stack { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .step-item {
+      min-height: 44px; padding: 10px 12px; border-radius: 13px;
+      background: rgba(255,255,255,0.045); display: flex; align-items: flex-start; gap: 11px; cursor: pointer;
+    }
+    .step-box {
+      width: 20px; height: 20px; margin-top: 1px; border-radius: 6px;
+      border: 1.8px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent;
+    }
+    .step-item.step-done .step-box { background: var(--accent-green); border-color: var(--accent-green); color: #000000; }
+    .step-content { flex: 1; min-width: 0; }
+    .step-text { font-size: 14px; font-weight: 500; line-height: 1.38; }
+    .step-item.step-done .step-text { color: var(--label-tertiary); text-decoration: line-through; }
+    .step-timer-btn {
+      margin-top: 8px; min-height: 36px; padding: 6px 12px; border-radius: 999px;
+      border: 0.5px solid rgba(129, 140, 248, 0.42); background: rgba(129, 140, 248, 0.16);
+      color: #C7D2FE; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .rationale-card { margin-top: 10px; padding: 11px 13px; border-radius: 13px; background: rgba(255,255,255,0.035); border: 0.5px solid var(--hairline); }
+    .rationale-heading { display: block; font-size: 11.5px; font-weight: 600; color: var(--accent-cyan); margin-bottom: 3px; }
+    .rationale-body { font-size: 13px; line-height: 1.45; color: var(--label-secondary); }
+    .card-actions-footer { margin-top: 12px; display: flex; justify-content: flex-end; }
+    .edit-block-btn {
+      min-height: 44px; padding: 0 16px; border-radius: 999px;
+      border: 0.5px solid var(--hairline-strong); background: rgba(255,255,255,0.07);
+      color: var(--label-primary); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .add-block-btn {
+      width: 100%; min-height: 50px; border-radius: 18px;
+      border: 0.5px dashed var(--hairline-strong); background: rgba(28, 28, 30, 0.48);
+      color: var(--accent-blue); font-size: 15px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      max-width: 640px; margin: 0 auto; max-height: 90vh;
+      border-radius: 26px 26px 0 0; background: var(--bg-sheet);
+      border-top: 0.5px solid var(--hairline-strong);
+      display: flex; flex-direction: column;
+      transform: translateY(104%); transition: transform 0.34s var(--spring);
+      padding-bottom: calc(var(--safe-bottom) + 14px);
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .grabber-area { padding: 10px 0 4px; display: flex; justify-content: center; cursor: pointer; }
+    .grabber-bar { width: 36px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.24); }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 12px; border-bottom: 0.5px solid var(--hairline); }
+    .sheet-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .sheet-close-btn { min-width: 44px; min-height: 44px; border: none; background: transparent; color: var(--accent-blue); font-size: 16px; font-weight: 600; cursor: pointer; }
+    .sheet-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+    .ios-group { display: flex; flex-direction: column; gap: 7px; }
+    .ios-group-header { font-size: 12px; font-weight: 600; color: var(--label-secondary); padding-left: 4px; display: flex; align-items: center; justify-content: space-between; }
+    .ios-grouped-list { border-radius: 16px; background: var(--bg-grouped); border: 0.5px solid var(--hairline); overflow: hidden; }
+    .ios-row { min-height: 48px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 0.5px solid var(--hairline); }
+    .ios-row:last-child { border-bottom: none; }
+    .ios-row-col { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; border-bottom: 0.5px solid var(--hairline); }
+    .ios-row-col:last-child { border-bottom: none; }
+    .ios-row-label { font-size: 15px; font-weight: 500; }
+    .ios-note { font-size: 12.5px; line-height: 1.42; color: var(--label-secondary); padding: 0 4px; }
+    .ios-switch { position: relative; display: inline-block; width: 51px; height: 31px; flex-shrink: 0; }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
+    .ios-slider { position: absolute; inset: 0; border-radius: 999px; background: rgba(120,120,128,0.36); transition: background 0.24s ease; cursor: pointer; }
+    .ios-slider::before { content: ""; position: absolute; width: 27px; height: 27px; left: 2px; top: 2px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 0.24s var(--spring); }
+    .ios-switch input:checked + .ios-slider { background: var(--accent-green); }
+    .ios-switch input:checked + .ios-slider::before { transform: translateX(20px); }
+    .ios-row-btn {
+      width: 100%; min-height: 48px; padding: 12px 14px; border: none; border-bottom: 0.5px solid var(--hairline);
+      background: transparent; color: var(--accent-blue); font-size: 15px; font-weight: 500;
+      text-align: left; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .ios-row-btn:last-child { border-bottom: none; }
+    .ios-row-btn.destructive { color: var(--accent-red); }
+    .ios-field {
+      width: 100%; min-height: 44px; padding: 10px 13px; border-radius: 12px;
+      border: 0.5px solid var(--hairline-strong); background: rgba(28, 28, 30, 0.9);
+      color: var(--label-primary); font-size: 15px; outline: none;
+    }
+    .small-pill-btn {
+      min-height: 32px; padding: 4px 11px; border-radius: 999px; border: none;
+      background: rgba(10, 132, 255, 0.18); color: var(--accent-blue); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .inline-input-action { display: flex; align-items: center; gap: 8px; }
+    .time-pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 14px; }
+    .time-col { display: flex; flex-direction: column; gap: 5px; }
+    .time-col span { font-size: 12px; color: var(--label-secondary); }
+    .step-edit-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .step-remove-btn {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 0.5px solid rgba(255, 69, 58, 0.32); background: rgba(255, 69, 58, 0.12);
+      color: var(--accent-red); font-size: 16px; font-weight: 600; flex-shrink: 0; cursor: pointer;
+    }
+    .sheet-footer-actions { padding: 12px 18px 0; display: flex; gap: 10px; }
+    .primary-sheet-btn {
+      flex: 1; min-height: 48px; border-radius: 14px; border: none;
+      background: var(--accent-blue); color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .danger-sheet-btn {
+      min-height: 48px; padding: 0 16px; border-radius: 14px;
+      border: 0.5px solid rgba(255, 69, 58, 0.35); background: rgba(255, 69, 58, 0.14);
+      color: var(--accent-red); font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .telemetry-grid { padding: 12px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: var(--font-mono); font-size: 12px; }
+    .telemetry-cell { display: flex; flex-direction: column; gap: 2px; }
+    .telemetry-k { color: var(--label-tertiary); font-size: 11px; }
+    .telemetry-v { color: var(--accent-cyan); font-weight: 600; }
+
+    .toast-pill {
+      position: fixed; top: calc(var(--safe-top) + 10px); left: 50%;
+      transform: translate(-50%, -160%); z-index: 90;
+      padding: 10px 16px; border-radius: 999px;
+      background: rgba(36, 36, 38, 0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid var(--hairline-strong); color: var(--label-primary);
+      font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+      pointer-events: none; transition: transform 0.32s var(--spring);
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast-pill.show { transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="title-row">
+        <div class="title-stack">
+          <div id="dateSubtitle" class="date-subtitle">Friday, Nov 27</div>
+          <div class="main-title-line">
+            <h1 id="mainTitle" class="main-title">Today</h1>
+            <button id="jumpTodayBtn" type="button" class="jump-today-pill" style="display:none;">Today</button>
+          </div>
+        </div>
+        <button id="openSettingsBtn" type="button" class="settings-btn" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+      <nav id="weekPills" class="week-pills" aria-label="Day of Week"></nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="alignment-card" aria-label="Daily Alignment">
+      <div class="alignment-header">
+        <div class="alignment-title-group">
+          <span class="alignment-eyebrow">Daily Alignment</span>
+          <div id="alignmentPercent" class="alignment-percent">0%</div>
+        </div>
+        <div class="alignment-meta-right">
+          <div id="streakPill" class="streak-pill">1 Day Streak</div>
+          <div id="completionCount" class="completion-count">0 of 9 completed</div>
+        </div>
+      </div>
+      <div class="visualizer-wrap"><canvas id="alignmentCanvas"></canvas></div>
+      <div class="up-next-footer">
+        <button id="upNextFocusBtn" type="button" class="up-next-pill">
+          <span id="upNextBadge" class="up-next-badge">Up Next</span>
+          <span id="upNextLabel" class="up-next-label">06:00 • Wake Up (Fasted)</span>
+        </button>
+        <button id="upNextCompleteBtn" type="button" class="up-next-done-btn">Done</button>
+      </div>
+    </section>
+
+    <section id="routineList" class="routine-list" aria-label="Daily Routine"></section>
+    <button id="addBlockBtn" type="button" class="add-block-btn"><span>+ Add Time Block</span></button>
+  </main>
+
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <!-- SETTINGS SHEET -->
+  <aside id="settingsSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="grabber-area" data-close-sheet><div class="grabber-bar"></div></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Settings</h2>
+      <button type="button" class="sheet-close-btn" data-close-sheet>Done</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="ios-group">
+        <div class="ios-group-header">
+          <span>Voice & Acoustic Engine</span>
+          <button id="refreshVoicesBtn" type="button" class="small-pill-btn">Refresh Voices</button>
+        </div>
+        <div class="ios-grouped-list">
+          <div class="ios-row">
+            <span class="ios-row-label">Voice Prompts</span>
+            <label class="ios-switch"><input id="voicePromptsToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
+          </div>
+          <div class="ios-row">
+            <span class="ios-row-label">Harmonic Telemetry Chimes</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button id="playChimeBtn" type="button" class="small-pill-btn">Play Chime</button>
+              <label class="ios-switch"><input id="chimesToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
+            </div>
+          </div>
+          <div class="ios-row">
+            <span class="ios-row-label">System Voice</span>
+            <select id="voiceSelect" class="ios-field" style="max-width:230px;"></select>
+          </div>
+          <div class="ios-row-col">
+            <span class="ios-row-label" style="font-size:13px; color:var(--label-secondary);">Audition Phrase</span>
+            <div class="inline-input-action">
+              <input id="auditionPhraseInput" type="text" class="ios-field" />
+              <button id="previewVoiceBtn" type="button" class="small-pill-btn" style="min-height:44px; padding:0 14px; flex-shrink:0;">Preview Voice</button>
+            </div>
+          </div>
+        </div>
+        <div class="ios-note">Locked to <strong>Samantha (en-US)</strong> by default with cold-start polling so iOS Safari never slips to a regional voice.</div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-group-header">
+          <span>Offline Audio Vault (.zip / .mp3 / .m4a)</span>
+          <span id="vaultClipCount" style="color:var(--accent-cyan);">0 clips</span>
+        </div>
+        <div class="ios-grouped-list">
+          <div class="ios-row">
+            <span class="ios-row-label">Import Audio Pack</span>
+            <label class="small-pill-btn" style="display:inline-flex; align-items:center; min-height:36px; padding:0 14px;">
+              Browse
+              <input id="audioPackInput" type="file" accept=".zip,.mp3,.m4a,.wav,.aac,.ogg,audio/*" multiple style="display:none;" />
+            </label>
+          </div>
+          <div id="vaultClipsList"></div>
+        </div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-group-header">Protocol Automation & Schedule</div>
+        <div class="ios-grouped-list">
+          <div class="ios-row">
+            <span class="ios-row-label">3x/Day Berberine (06:40 Active)</span>
+            <label class="ios-switch"><input id="globalBerberine3xToggle" type="checkbox" /><span class="ios-slider"></span></label>
+          </div>
+          <div class="ios-row">
+            <span class="ios-row-label">Auto-Start 20:00 Pre-Meal Timers</span>
+            <label class="ios-switch"><input id="autoTimerToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
+          </div>
+          <button id="applyAllDaysBtn" type="button" class="ios-row-btn"><span id="applyAllDaysLabel">Apply Today's Schedule to All 7 Days</span></button>
+          <button id="resetTodayBtn" type="button" class="ios-row-btn destructive"><span id="resetTodayLabel">Reset Today's Progress</span></button>
+          <button id="restoreDefaultsBtn" type="button" class="ios-row-btn destructive"><span id="restoreDefaultsLabel">Restore Factory 10-Block Protocol</span></button>
+        </div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-group-header">Data & Backup</div>
+        <div class="ios-grouped-list">
+          <button id="exportJsonBtn" type="button" class="ios-row-btn"><span>Export JSON Backup</span><span style="font-size:13px; color:var(--label-secondary);">.json</span></button>
+          <label class="ios-row-btn" style="cursor:pointer;">
+            <span>Import JSON Backup</span>
+            <span style="font-size:13px; color:var(--label-secondary);">Load</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-group-header">System Telemetry</div>
+        <div class="ios-grouped-list">
+          <div class="telemetry-grid">
+            <div class="telemetry-cell"><span class="telemetry-k">ACTIVE VOICE</span><span id="telVoice" class="telemetry-v">Samantha (en-US)</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">STORAGE ENGINE</span><span id="telStorage" class="telemetry-v">localStorage</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">LAUNCH MODE</span><span id="telMode" class="telemetry-v">Web App</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v1.0 Standalone</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BLOCK EDITOR SHEET -->
+  <aside id="editorSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="grabber-area" data-close-sheet><div class="grabber-bar"></div></div>
+    <div class="sheet-header">
+      <h2 id="editorSheetTitle" class="sheet-title">Edit Block</h2>
+      <button type="button" class="sheet-close-btn" data-close-sheet>Cancel</button>
+    </div>
+    <div class="sheet-body">
+      <div class="ios-group">
+        <div class="ios-group-header">Title</div>
+        <input id="editTitleInput" type="text" class="ios-field" placeholder="e.g., Morning Routine" />
+      </div>
+      <div class="ios-group">
+        <div class="ios-group-header"><span>Time Window</span><span id="editDurationPreview" style="color:var(--accent-cyan);">1h 00m</span></div>
+        <div class="ios-grouped-list">
+          <div class="time-pair-grid">
+            <label class="time-col"><span>Start</span><input id="editStartInput" type="time" class="ios-field" value="08:00" /></label>
+            <label class="time-col"><span>End</span><input id="editEndInput" type="time" class="ios-field" value="11:00" /></label>
+          </div>
+          <div class="ios-row">
+            <span class="ios-row-label">Flexible Window</span>
+            <label class="ios-switch"><input id="editFlexToggle" type="checkbox" /><span class="ios-slider"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="ios-group">
+        <div class="ios-group-header"><span>Checklist Steps</span><button id="addStepFieldBtn" type="button" class="small-pill-btn">+ Add Step</button></div>
+        <div id="editStepsList"></div>
+      </div>
+      <div class="ios-group">
+        <div class="ios-group-header">Why This Timing Works</div>
+        <textarea id="editRationaleInput" class="ios-field" rows="3"></textarea>
+      </div>
+      <div class="ios-group">
+        <div class="ios-group-header">Spoken Completion Prompt</div>
+        <textarea id="editPromptInput" class="ios-field" rows="2"></textarea>
+      </div>
+      <div class="ios-group">
+        <div class="ios-group-header">Custom Audio Clip Override</div>
+        <select id="editClipSelect" class="ios-field"><option value="">Use System Voice (Samantha)</option></select>
+      </div>
+    </div>
+    <div class="sheet-footer-actions">
+      <button id="deleteBlockBtn" type="button" class="danger-sheet-btn" style="display:none;">Delete</button>
+      <button id="saveBlockBtn" type="button" class="primary-sheet-btn">Save</button>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const memoryStore = {};
+      let storageBackend = 'localStorage';
+      const store = {
+        get(key) {
+          try { return window.localStorage.getItem(key); }
+          catch (e) { storageBackend = 'Memory'; return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
+        },
+        set(key, val) {
+          const str = String(val);
+          memoryStore[key] = str;
+          try { window.localStorage.setItem(key, str); }
+          catch (e) { storageBackend = 'Memory'; }
+        }
+      };
+
+      const STORAGE_KEY = 'circadian_apple_v1';
+      const DAYS = [
+        { id: 1, short: 'Mon', full: 'Monday', scalp: true },
+        { id: 2, short: 'Tue', full: 'Tuesday', scalp: false },
+        { id: 3, short: 'Wed', full: 'Wednesday', scalp: true },
+        { id: 4, short: 'Thu', full: 'Thursday', scalp: false },
+        { id: 5, short: 'Fri', full: 'Friday', scalp: true },
+        { id: 6, short: 'Sat', full: 'Saturday', scalp: false },
+        { id: 0, short: 'Sun', full: 'Sunday', scalp: false }
+      ];
+
+      function isScalpWashDay(dayId) { return dayId === 1 || dayId === 3 || dayId === 5; }
+
+      function buildDefaultDayBlocks(dayId) {
+        const hasNizoral = isScalpWashDay(dayId);
+        const eveningSteps = hasNizoral ? [
+          { id: `st_${dayId}_9_1`, text: 'Shower — Asmazon / Nizoral 2% on scalp & front hairline for 5 min, rinse & dry completely', done: false, hasFiveMinTimer: true },
+          { id: `st_${dayId}_9_2`, text: 'Cleanse (CeraVe or Effaclar Gel)', done: false },
+          { id: `st_${dayId}_9_3`, text: 'Scalp (The Ordinary Multi-Peptide Serum, 1–2 cm behind hairline on dry scalp)', done: false },
+          { id: `st_${dayId}_9_4`, text: 'Face (Acretin 0.025% on nose/forehead + Marpalene on cheeks/jaw, buffered with Effaclar H Iso-Biome)', done: false }
+        ] : [
+          { id: `st_${dayId}_9_2`, text: 'Cleanse (CeraVe or Effaclar Gel)', done: false },
+          { id: `st_${dayId}_9_3`, text: 'Scalp (The Ordinary Multi-Peptide Serum, 1–2 cm behind hairline on dry scalp)', done: false },
+          { id: `st_${dayId}_9_4`, text: 'Face (Acretin 0.025% on nose/forehead + Marpalene on cheeks/jaw, buffered with Effaclar H Iso-Biome)', done: false }
+        ];
+
+        return [
+          {
+            id: `blk_${dayId}_1`, startTime: '06:00', endTime: '06:40', title: 'Wake Up (Fasted)',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Gives ALA a full 60-minute empty-stomach window before food while prepping your skin barrier first thing.',
+            voicePrompt: 'Fasted Thiotacid protocol complete. Sixty-minute clearance window is active, and your morning skin barrier is prepped.',
+            steps: [
+              { id: `st_${dayId}_1_1`, text: 'Take Thiotacid 600 with a large glass of water', done: false },
+              { id: `st_${dayId}_1_2`, text: 'Cleanse with Effaclar Foaming Gel', done: false },
+              { id: `st_${dayId}_1_3`, text: 'Thin layer of Effaclar Duo+M (forehead/T-zone)', done: false },
+              { id: `st_${dayId}_1_4`, text: 'Effaclar H Iso-Biome (if needed)', done: false },
+              { id: `st_${dayId}_1_5`, text: 'SPF 50', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_2`, startTime: '06:40', endTime: '07:00', title: 'Pre-Breakfast (Optional)',
+            isFlex: false, isOptionalBerberine: true, skipped: true, berberineTimerTitle: 'Pre-Breakfast Countdown',
+            completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Allows 40 minutes for Thiotacid to clear before introducing Berberine 20 minutes prior to breakfast.',
+            voicePrompt: 'Morning Berberine logged. Twenty-minute countdown to breakfast has started.',
+            steps: [{ id: `st_${dayId}_2_1`, text: 'Berberine (500 mg) with water', done: false }]
+          },
+          {
+            id: `blk_${dayId}_3`, startTime: '07:00', endTime: '07:30', title: 'Day Start & Breakfast',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Cleanly ends the fasted ALA window without stomach upset.',
+            voicePrompt: 'Breakfast logged. Fasted window closed cleanly.',
+            steps: [{ id: `st_${dayId}_3_1`, text: 'Eat breakfast', done: false }]
+          },
+          {
+            id: `blk_${dayId}_4`, startTime: '12:40', endTime: '13:00', title: 'Pre-Lunch',
+            isFlex: false, isOptionalBerberine: false, skipped: false, berberineTimerTitle: 'Pre-Lunch Countdown',
+            completed: false, expanded: false, assignedClipId: '',
+            rationale: '20-minute lead time primes AMPK and blunts the midday glucose and insulin spike to protect SHBG.',
+            voicePrompt: 'Midday Berberine logged. Twenty minutes until your lunch window opens.',
+            steps: [{ id: `st_${dayId}_4_1`, text: 'Berberine (500 mg) with water', done: false }]
+          },
+          {
+            id: `blk_${dayId}_5`, startTime: '13:00', endTime: '13:45', title: 'Lunch',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Dietary fat maximizes saw palmetto and pumpkin seed absorption; food prevents zinc nausea.',
+            voicePrompt: 'Lunch and midday supplements complete. Absorption parameters optimal.',
+            steps: [
+              { id: `st_${dayId}_5_1`, text: 'Include healthy fat in meal', done: false },
+              { id: `st_${dayId}_5_2`, text: 'Take Pepon Plus mid-meal', done: false },
+              { id: `st_${dayId}_5_3`, text: 'Take C-Zinc (1 cap) mid-meal', done: false },
+              { id: `st_${dayId}_5_4`, text: 'Take Milga Advance (1 tab) mid-meal', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_6`, startTime: '16:30', endTime: '17:00', title: 'Post-Walk / Workout',
+            isFlex: true, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Stops sweat and scalp sebum from migrating onto the upper forehead.',
+            voicePrompt: 'Post-workout rinse complete. Forehead and hairline cleared.',
+            steps: [{ id: `st_${dayId}_6_1`, text: 'Quick plain-water rinse across face and front hairline within 20–30 min of sweating', done: false }]
+          },
+          {
+            id: `blk_${dayId}_7`, startTime: '18:40', endTime: '19:00', title: 'Pre-Dinner',
+            isFlex: false, isOptionalBerberine: false, skipped: false, berberineTimerTitle: 'Pre-Dinner Countdown',
+            completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Blunts the evening insulin surge before your last meal.',
+            voicePrompt: 'Evening Berberine logged. Twenty minutes until dinner.',
+            steps: [{ id: `st_${dayId}_7_1`, text: 'Berberine (500 mg) with water', done: false }]
+          },
+          {
+            id: `blk_${dayId}_8`, startTime: '19:00', endTime: '19:45', title: 'Dinner',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Leaves a 2.5 to 3 hour digestion gap before sleep so late insulin doesn’t blunt overnight growth hormone.',
+            voicePrompt: 'Dinner complete. Overnight recovery digestion window is now active.',
+            steps: [{ id: `st_${dayId}_8_1`, text: 'Eat dinner', done: false }]
+          },
+          {
+            id: `blk_${dayId}_9`, startTime: '21:15', endTime: '22:00', title: 'Evening Wind-Down',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Applying 45 minutes before bed ensures serums and retinoids absorb into the skin and scalp rather than transferring onto your pillowcase.',
+            voicePrompt: 'Evening scalp and retinoid protocol complete. Ready for rest.',
+            steps: eveningSteps
+          },
+          {
+            id: `blk_${dayId}_10`, startTime: '22:00', endTime: '06:00', title: 'Sleep',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            rationale: 'Peak overnight skin barrier repair, collagen synthesis, and follicular recovery.',
+            voicePrompt: 'Sleep protocol initiated. Have a restful night.',
+            steps: [{ id: `st_${dayId}_10_1`, text: 'Lights out (8-hour sleep block to 06:00 AM)', done: false }]
+          }
+        ];
+      }
+
+      function createInitialState() {
+        const schedules = {};
+        DAYS.forEach(d => { schedules[d.id] = buildDefaultDayBlocks(d.id); });
+        return {
+          selectedDay: new Date().getDay(),
+          voiceEnabled: true,
+          chimesEnabled: true,
+          voiceURI: 'auto_samantha',
+          auditionPhrase: 'Fasted Thiotacid protocol complete. Sixty-minute clearance window is active, and your morning skin barrier is prepped.',
+          autoStartBerberineTimer: true,
+          streak: 1,
+          lastFullCompletionDate: '',
+          schedules
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = store.get(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.schedules) return createInitialState();
+          if (!parsed.voiceURI) parsed.voiceURI = 'auto_samantha';
+          return parsed;
+        } catch (e) { return createInitialState(); }
+      }
+
+      let state = loadState();
+      let editingBlockId = null;
+      let editorDraftSteps = [];
+      let activeTimers = {};
+      let confirmApplyAll = false;
+      let confirmResetToday = false;
+      let confirmRestoreDefaults = false;
+      let confirmDeleteBlock = false;
+      let activeUtterance = null;
+      let activeAudioPlayer = null;
+
+      function saveState() { store.set(STORAGE_KEY, JSON.stringify(state)); }
+
+      function toMinutes(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return 0;
+        const [h, m] = hhmm.split(':').map(n => parseInt(n, 10) || 0);
+        return h * 60 + m;
+      }
+      function getDurationMinutes(start, end) {
+        let diff = toMinutes(end) - toMinutes(start);
+        if (diff <= 0) diff += 1440;
+        return diff;
+      }
+      function formatDuration(start, end) {
+        const mins = getDurationMinutes(start, end);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0 && m > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+        if (h > 0) return `${h}h 00m`;
+        return `${m}m`;
+      }
+      function sortBlocks(blocks) { return [...blocks].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime)); }
+
+      /* Cold-start-proof Samantha (en-US) Voice Lock */
+      let audioContext = null;
+      let cachedVoices = [];
+
+      function getSamanthaVoice(voices) {
+        const list = voices || [];
+        return list.find(v => (v.name || '').toLowerCase().includes('samantha') && (v.lang || '').toLowerCase().startsWith('en-us'))
+          || list.find(v => (v.name || '').toLowerCase().includes('samantha'))
+          || null;
+      }
+
+      function populateVoiceDropdown() {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          cachedVoices = window.speechSynthesis.getVoices() || [];
+          const sel = document.getElementById('voiceSelect');
+          if (!sel) return;
+          const prev = state.voiceURI || 'auto_samantha';
+          const sam = getSamanthaVoice(cachedVoices);
+          sel.innerHTML = '';
+
+          const autoOpt = document.createElement('option');
+          autoOpt.value = 'auto_samantha';
+          autoOpt.textContent = sam ? 'Samantha (en-US) — Default' : 'Samantha (en-US) — Locked';
+          sel.appendChild(autoOpt);
+
+          cachedVoices.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.voiceURI;
+            opt.textContent = `${v.name} (${v.lang})`;
+            sel.appendChild(opt);
+          });
+
+          sel.value = prev;
+          if (sel.value !== prev) {
+            sel.value = 'auto_samantha';
+            state.voiceURI = 'auto_samantha';
+          }
+          const telVoice = document.getElementById('telVoice');
+          if (telVoice) telVoice.textContent = sel.options[sel.selectedIndex]?.textContent || 'Samantha (en-US)';
+        } catch (e) {}
+      }
+
+      try {
+        if ('speechSynthesis' in window) {
+          populateVoiceDropdown();
+          window.speechSynthesis.onvoiceschanged = populateVoiceDropdown;
+          let polls = 0;
+          const pollTimer = setInterval(() => {
+            populateVoiceDropdown();
+            polls += 1;
+            if (cachedVoices.length > 0 || polls > 24) clearInterval(pollTimer);
+          }, 150);
+        }
+      } catch (e) {}
+
+      function playGentleHarmonicChime(force = false) {
+        if (!force && !state.chimesEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioContext) audioContext = new AudioCtx();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const now = audioContext.currentTime;
+          [523.25, 659.25, 783.99, 987.77].forEach((f, idx) => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            const start = now + idx * 0.05;
+            osc.frequency.setValueAtTime(f, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.055 / (idx + 1), start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.72);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start(start);
+            osc.stop(start + 0.76);
+          });
+        } catch (e) {}
+      }
+
+      /* Offline Audio Vault (IndexedDB + Memory Fallback) */
+      const DB_NAME = 'CircadianAudioVaultDB';
+      const STORE_NAME = 'clips';
+      const memoryClips = new Map();
+
+      function openVaultDB() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) { resolve(null); return; }
+            const req = window.indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function saveClipToVault(clip) {
+        memoryClips.set(clip.id, clip);
+        const db = await openVaultDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(clip);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      }
+
+      async function getAllVaultClips() {
+        const db = await openVaultDB();
+        if (!db) return Array.from(memoryClips.values());
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => {
+              const rows = req.result || [];
+              rows.forEach(r => memoryClips.set(r.id, r));
+              resolve(rows);
+            };
+            req.onerror = () => resolve(Array.from(memoryClips.values()));
+          } catch (e) { resolve(Array.from(memoryClips.values())); }
+        });
+      }
+
+      async function playClipById(clipId) {
+        const clips = await getAllVaultClips();
+        const clip = clips.find(c => c.id === clipId);
+        if (!clip || !clip.blob) return false;
+        try {
+          if (activeAudioPlayer) { activeAudioPlayer.pause(); activeAudioPlayer = null; }
+          const url = URL.createObjectURL(clip.blob);
+          const audio = new Audio(url);
+          activeAudioPlayer = audio;
+          audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play();
+          return true;
+        } catch (e) { return false; }
+      }
+
+      async function speakPrompt(text, clipId = '', bypassEnabled = false) {
+        playGentleHarmonicChime();
+        if (!bypassEnabled && !state.voiceEnabled) return;
+        if (clipId) {
+          const played = await playClipById(clipId);
+          if (played) return;
+        }
+        if (!text) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const voices = window.speechSynthesis.getVoices() || cachedVoices;
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          if (state.voiceURI && state.voiceURI !== 'auto_samantha') {
+            const chosen = voices.find(v => v.voiceURI === state.voiceURI);
+            if (chosen) utterance.voice = chosen;
+          } else {
+            const sam = getSamanthaVoice(voices);
+            if (sam) utterance.voice = sam;
+          }
+          activeUtterance = utterance;
+          utterance.onend = () => { activeUtterance = null; };
+          utterance.onerror = () => { activeUtterance = null; };
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {}
+      }
+
+      async function extractZipAudioFiles(arrayBuffer) {
+        const view = new DataView(arrayBuffer);
+        const bytes = new Uint8Array(arrayBuffer);
+        const results = [];
+        let offset = 0;
+        while (offset + 30 <= bytes.length) {
+          if (view.getUint32(offset, true) !== 0x04034b50) break;
+          const method = view.getUint16(offset + 8, true);
+          const compSize = view.getUint32(offset + 18, true);
+          const nameLen = view.getUint16(offset + 26, true);
+          const extraLen = view.getUint16(offset + 28, true);
+          const nameBytes = bytes.slice(offset + 30, offset + 30 + nameLen);
+          const rawName = new TextDecoder().decode(nameBytes);
+          const dataStart = offset + 30 + nameLen + extraLen;
+          const dataEnd = dataStart + compSize;
+          if (dataEnd > bytes.length) break;
+          const cleanName = rawName.split('/').pop();
+          if (!rawName.includes('__MACOSX') && !cleanName.startsWith('._') && /\.(mp3|m4a|wav|aac|ogg)$/i.test(cleanName)) {
+            const slice = bytes.slice(dataStart, dataEnd);
+            let outBytes = null;
+            if (method === 0) outBytes = slice;
+            else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+              const ds = new DecompressionStream('deflate-raw');
+              const writer = ds.writable.getWriter();
+              writer.write(slice);
+              writer.close();
+              const buf = await new Response(ds.readable).arrayBuffer();
+              outBytes = new Uint8Array(buf);
+            }
+            if (outBytes) results.push({ name: cleanName, blob: new Blob([outBytes], { type: 'audio/mpeg' }) });
+          }
+          offset = dataEnd;
+        }
+        return results;
+      }
+
+      async function renderVaultList() {
+        const clips = await getAllVaultClips();
+        document.getElementById('vaultClipCount').textContent = `${clips.length} clip${clips.length === 1 ? '' : 's'}`;
+        const listEl = document.getElementById('vaultClipsList');
+        listEl.innerHTML = '';
+        clips.forEach(c => {
+          const row = document.createElement('div');
+          row.className = 'ios-row';
+          row.innerHTML = `<span class="ios-row-label" style="font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(c.name)}</span>
+            <button type="button" class="small-pill-btn" data-play-clip="${c.id}">Play</button>`;
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('vaultClipsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-play-clip]');
+        if (btn) playClipById(btn.getAttribute('data-play-clip'));
+      });
+
+      document.getElementById('audioPackInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        let added = 0;
+        for (const f of files) {
+          if (/\.zip$/i.test(f.name)) {
+            const extracted = await extractZipAudioFiles(await f.arrayBuffer());
+            for (const item of extracted) {
+              await saveClipToVault({ id: `clip_${Date.now()}_${added}`, name: item.name, blob: item.blob });
+              added += 1;
+            }
+          } else if (/\.(mp3|m4a|wav|aac|ogg)$/i.test(f.name)) {
+            await saveClipToVault({ id: `clip_${Date.now()}_${added}`, name: f.name, blob: f });
+            added += 1;
+          }
+        }
+        e.target.value = '';
+        await renderVaultList();
+        showToast(added > 0 ? `Imported ${added} audio clip${added === 1 ? '' : 's'}` : 'No audio clips found');
+      });
+
+      function startTimer(blockId, label, durationSeconds, isScalp = false) {
+        activeTimers[blockId] = { label, remainingSec: durationSeconds, paused: false, isScalp };
+        renderRoutineList();
+      }
+      function formatTimerClock(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+      setInterval(() => {
+        const ids = Object.keys(activeTimers);
+        if (!ids.length) return;
+        let finishedAny = false;
+        ids.forEach(id => {
+          const t = activeTimers[id];
+          if (!t.paused && t.remainingSec > 0) {
+            t.remainingSec -= 1;
+            const readout = document.querySelector(`[data-timer-readout="${id}"]`);
+            if (readout) readout.textContent = formatTimerClock(t.remainingSec);
+            if (t.remainingSec === 0) {
+              finishedAny = true;
+              const msg = t.isScalp ? 'Five-minute scalp contact complete. Rinse and dry completely.' : `${t.label} complete. Your meal window is open.`;
+              speakPrompt(msg);
+              showToast(msg);
+              delete activeTimers[id];
+            }
+          }
+        });
+        if (finishedAny) renderRoutineList();
+      }, 1000);
+
+      /* High-DPI Daily Alignment Wave & Orbital Visualizer */
+      const canvas = document.getElementById('alignmentCanvas');
+      const ctx = canvas.getContext('2d');
+      let targetAlignment = 0;
+      let visualAlignment = 0;
+      let rippleRadius = 0;
+      let rippleAlpha = 0;
+      const PARTICLES = Array.from({ length: 42 }, (_, i) => ({
+        angle: (i / 42) * Math.PI * 2, ring: i % 2, phase: Math.random() * Math.PI * 2,
+        driftX: (Math.random() - 0.5) * 230, driftY: (Math.random() - 0.5) * 96,
+        speed: 0.4 + Math.random() * 0.65, size: 1.5 + Math.random() * 1.5
+      }));
+
+      function pulseAlignmentRing() { rippleRadius = 14; rippleAlpha = 0.75; }
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(rect.width || 0, canvas.parentElement.clientWidth || 320);
+        const h = 156;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function animateAlignmentCanvas(timestamp) {
+        const t = timestamp * 0.001;
+        visualAlignment += (targetAlignment - visualAlignment) * 0.07;
+        const a = visualAlignment, decoherence = 1 - a;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(rect.width || 0, canvas.parentElement.clientWidth || 320);
+        const h = 156, cx = w * 0.5, cy = h * 0.5;
+        ctx.clearRect(0, 0, w, h);
+
+        const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 62 + a * 58);
+        aura.addColorStop(0, `rgba(90, 200, 250, ${0.14 + a * 0.22})`);
+        aura.addColorStop(0.58, `rgba(129, 140, 248, ${0.07 + a * 0.16})`);
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura; ctx.fillRect(0, 0, w, h);
+
+        for (let wIdx = 0; wIdx < 3; wIdx++) {
+          ctx.beginPath();
+          const freq = 1.6 + wIdx * 0.55 + decoherence * 1.4;
+          const amp = (11 + wIdx * 4.5) * (0.45 + a * 0.55);
+          const speed = t * (1.1 + wIdx * 0.28) * (wIdx % 2 === 0 ? 1 : -1);
+          for (let x = 0; x <= w; x += 4) {
+            const normX = x / w, envelope = Math.sin(normX * Math.PI);
+            const jitter = decoherence * Math.sin(x * 0.06 + t * 4.2 + wIdx) * 4.5;
+            const y = cy + Math.sin(normX * Math.PI * 2 * freq + speed + wIdx) * amp * envelope + jitter;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = wIdx === 1 ? `rgba(129, 140, 248, ${0.18 + a * 0.34})` : `rgba(90, 200, 250, ${0.15 + a * 0.30})`;
+          ctx.lineWidth = 1.1 + a * 0.7; ctx.stroke();
+        }
+
+        [
+          { rx: 52, ry: 52, tilt: 0, color: `rgba(90, 200, 250, ${0.16 + a * 0.62})` },
+          { rx: 66, ry: 24, tilt: -0.36, color: `rgba(129, 140, 248, ${0.14 + a * 0.48})` },
+          { rx: 66, ry: 24, tilt: 0.36, color: `rgba(90, 200, 250, ${0.12 + a * 0.42})` }
+        ].forEach((ring, idx) => {
+          ctx.save(); ctx.translate(cx, cy);
+          ctx.rotate(ring.tilt + decoherence * Math.sin(t * 1.5 + idx) * 0.25);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, ring.rx * (0.88 + a * 0.12), ring.ry * (0.82 + a * 0.18), 0, 0, Math.PI * 2);
+          ctx.strokeStyle = ring.color; ctx.lineWidth = idx === 0 ? (1.2 + a * 1.4) : (1.0 + a * 0.8);
+          ctx.setLineDash(a > 0.85 ? [] : [4 + a * 10, 5 * decoherence + 1]);
+          ctx.stroke(); ctx.restore();
+        });
+
+        PARTICLES.forEach((p, idx) => {
+          const radius = p.ring === 0 ? 52 : 38;
+          const theta = p.angle + t * (0.65 + a * 0.55) * (p.ring === 0 ? 1 : -1);
+          const px = cx + Math.cos(theta) * radius * a + p.driftX * Math.cos(t * p.speed + p.phase) * decoherence;
+          const py = cy + Math.sin(theta) * radius * a + p.driftY * Math.sin(t * p.speed * 1.1 + p.phase) * decoherence;
+          ctx.beginPath(); ctx.arc(px, py, p.size * (0.85 + a * 0.25), 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 === 0 ? `rgba(90, 200, 250, ${0.4 + a * 0.58})` : `rgba(129, 140, 248, ${0.38 + a * 0.58})`;
+          ctx.fill();
+        });
+
+        ctx.beginPath(); ctx.arc(cx, cy, 4.5 + a * 3.5 + Math.sin(t * 3.2) * 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#E0F2FE'; ctx.shadowColor = a > 0.75 ? '#818CF8' : '#5AC8FA'; ctx.shadowBlur = 12 + a * 14;
+        ctx.fill(); ctx.shadowBlur = 0;
+
+        if (rippleAlpha > 0.01) {
+          ctx.beginPath(); ctx.arc(cx, cy, rippleRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(90, 200, 250, ${rippleAlpha})`; ctx.lineWidth = 2; ctx.stroke();
+          rippleRadius += 3.6; rippleAlpha *= 0.93;
+        }
+        requestAnimationFrame(animateAlignmentCanvas);
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toastPill');
+        el.textContent = message; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+      function escapeHtml(text) {
+        return String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function computeAlignmentStats(blocks) {
+        const active = (blocks || []).filter(b => !b.skipped);
+        if (!active.length) return { pct: 0, done: 0, total: 0 };
+        let doneCount = 0, partial = 0;
+        active.forEach(b => {
+          if (b.completed) { doneCount += 1; partial += 1; }
+          else if (b.steps && b.steps.length) partial += (b.steps.filter(s => s.done).length / b.steps.length) * 0.65;
+        });
+        return { pct: Math.round((partial / active.length) * 100), done: doneCount, total: active.length };
+      }
+
+      function renderTopBar() {
+        const now = new Date(), realTodayId = now.getDay();
+        const selectedObj = DAYS.find(d => d.id === state.selectedDay);
+        document.getElementById('dateSubtitle').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+        const mainTitle = document.getElementById('mainTitle'), jumpBtn = document.getElementById('jumpTodayBtn');
+        if (state.selectedDay === realTodayId) { mainTitle.textContent = 'Today'; jumpBtn.style.display = 'none'; }
+        else { mainTitle.textContent = selectedObj ? selectedObj.full : 'Today'; jumpBtn.style.display = 'inline-block'; }
+
+        const pillsEl = document.getElementById('weekPills');
+        pillsEl.innerHTML = '';
+        DAYS.forEach(day => {
+          const dayBlocks = state.schedules[day.id] || [];
+          const { pct } = computeAlignmentStats(dayBlocks);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day-pill' + (state.selectedDay === day.id ? ' selected' : '') + (day.scalp ? ' scalp-day' : '') + (pct === 100 && dayBlocks.length ? ' day-complete' : '');
+          btn.innerHTML = `<span class="day-pill-label">${day.short}</span><span class="day-pill-dot"></span>`;
+          btn.addEventListener('click', () => { state.selectedDay = day.id; saveState(); renderAll(); });
+          pillsEl.appendChild(btn);
+        });
+      }
+
+      function renderAlignmentHero() {
+        const blocks = sortBlocks(state.schedules[state.selectedDay] || []);
+        state.schedules[state.selectedDay] = blocks;
+        const { pct, done, total } = computeAlignmentStats(blocks);
+        targetAlignment = pct / 100;
+        document.getElementById('alignmentPercent').textContent = `${pct}%`;
+        document.getElementById('completionCount').textContent = `${done} of ${total} completed`;
+        document.getElementById('streakPill').textContent = `${state.streak} Day Streak`;
+
+        const realTodayId = new Date().getDay(), todayIso = new Date().toDateString();
+        if (state.selectedDay === realTodayId && pct === 100 && state.lastFullCompletionDate !== todayIso) {
+          if (state.lastFullCompletionDate) state.streak += 1;
+          state.lastFullCompletionDate = todayIso;
+          saveState();
+          document.getElementById('streakPill').textContent = `${state.streak} Day Streak`;
+        }
+
+        const nextBlock = blocks.find(b => !b.completed && !b.skipped);
+        const badge = document.getElementById('upNextBadge'), label = document.getElementById('upNextLabel');
+        const doneBtn = document.getElementById('upNextCompleteBtn'), focusBtn = document.getElementById('upNextFocusBtn');
+        if (nextBlock) {
+          badge.className = 'up-next-badge'; badge.textContent = 'Up Next';
+          label.textContent = `${nextBlock.isFlex ? 'Flexible' : nextBlock.startTime} • ${nextBlock.title}`;
+          doneBtn.style.display = 'inline-block';
+          doneBtn.onclick = () => toggleBlockComplete(nextBlock.id);
+          focusBtn.onclick = () => document.getElementById(`card_${nextBlock.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          badge.className = 'up-next-badge complete'; badge.textContent = 'Aligned';
+          label.textContent = 'All blocks completed for the day'; doneBtn.style.display = 'none'; focusBtn.onclick = null;
+        }
+      }
+
+      function renderRoutineList() {
+        const listEl = document.getElementById('routineList');
+        const blocks = sortBlocks(state.schedules[state.selectedDay] || []);
+        listEl.innerHTML = '';
+        blocks.forEach(block => {
+          const card = document.createElement('article');
+          card.id = `card_${block.id}`;
+          card.className = 'block-card' + (block.completed ? ' is-done' : '') + (block.expanded ? ' is-expanded' : '') + (block.skipped ? ' is-skipped' : '');
+          const steps = block.steps || [], doneSteps = steps.filter(s => s.done).length;
+          const timeText = block.isFlex ? 'Afternoon' : `${block.startTime} – ${block.endTime}`;
+          const durText = block.isFlex ? 'Flexible Window' : formatDuration(block.startTime, block.endTime);
+          const berberinePill = block.isOptionalBerberine
+            ? `<button type="button" class="berberine-mode-pill ${block.skipped ? '' : 'active-3x'}" data-toggle-berberine="${block.id}">${block.skipped ? '2x/Day — Skipped' : '3x/Day'}</button>` : '';
+          const timer = activeTimers[block.id];
+          const timerHtml = timer ? `
+            <div class="inline-timer-bar ${timer.isScalp ? 'scalp-timer' : ''}">
+              <div class="timer-text-stack"><span class="timer-caption">${escapeHtml(timer.label)}</span><span class="timer-readout" data-timer-readout="${block.id}">${formatTimerClock(timer.remainingSec)}</span></div>
+              <div class="timer-actions">
+                <button type="button" class="timer-pill-btn" data-timer-toggle="${block.id}">${timer.paused ? 'Resume' : 'Pause'}</button>
+                <button type="button" class="timer-pill-btn" data-timer-clear="${block.id}">Dismiss</button>
+              </div>
+            </div>` : '';
+
+          card.innerHTML = `
+            <div class="block-header-row" data-expand-id="${block.id}">
+              <button type="button" class="check-btn" data-complete-id="${block.id}" aria-label="Complete ${escapeHtml(block.title)}">
+                <span class="check-ring"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+              </button>
+              <div class="block-main-info">
+                <div class="block-time-line">
+                  <span class="block-time">${timeText}</span>
+                  <span class="block-duration">${durText}</span>
+                  ${block.isFlex ? '<span class="flex-tag">Flexible</span>' : ''}
+                  ${berberinePill}
+                </div>
+                <h2 class="block-title">${escapeHtml(block.title)}</h2>
+                ${steps.length ? `<div class="block-submeta">${doneSteps} of ${steps.length} steps</div>` : ''}
+              </div>
+              <button type="button" class="chevron-btn" aria-label="Expand details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+            </div>
+            ${timerHtml}
+            <div class="block-details">
+              ${steps.length ? `<div class="checklist-stack">${steps.map(step => `
+                <div class="step-item ${step.done ? 'step-done' : ''}" data-step-toggle="${block.id}::${step.id}">
+                  <span class="step-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  <div class="step-content">
+                    <div class="step-text">${escapeHtml(step.text)}</div>
+                    ${step.hasFiveMinTimer ? `<button type="button" class="step-timer-btn" data-start-scalp-timer="${block.id}">Start 5:00 Scalp Timer</button>` : ''}
+                  </div>
+                </div>`).join('')}</div>` : ''}
+              ${block.rationale ? `<div class="rationale-card"><span class="rationale-heading">Why This Timing Works</span><div class="rationale-body">${escapeHtml(block.rationale)}</div></div>` : ''}
+              <div class="card-actions-footer"><button type="button" class="edit-block-btn" data-edit-id="${block.id}">Edit</button></div>
+            </div>`;
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderAll() { renderTopBar(); renderAlignmentHero(); renderRoutineList(); }
+
+      function toggleBlockComplete(blockId) {
+        const blocks = state.schedules[state.selectedDay] || [];
+        const block = blocks.find(b => b.id === blockId);
+        if (!block) return;
+        const nextDone = !block.completed;
+        block.completed = nextDone;
+        if (block.steps) block.steps.forEach(s => { s.done = nextDone; });
+        if (nextDone) {
+          if (block.skipped) block.skipped = false;
+          pulseAlignmentRing();
+          speakPrompt(block.voicePrompt || `${block.title} complete.`, block.assignedClipId || '');
+          if (block.berberineTimerTitle && state.autoStartBerberineTimer !== false) {
+            startTimer(block.id, block.berberineTimerTitle, 20 * 60, false);
+          }
+        }
+        saveState(); renderAll();
+      }
+
+      function toggleSingleStep(blockId, stepId) {
+        const blocks = state.schedules[state.selectedDay] || [];
+        const block = blocks.find(b => b.id === blockId);
+        if (!block || !block.steps) return;
+        const step = block.steps.find(s => s.id === stepId);
+        if (!step) return;
+        step.done = !step.done;
+        const allDone = block.steps.length > 0 && block.steps.every(s => s.done);
+        if (allDone && !block.completed) { toggleBlockComplete(blockId); return; }
+        if (!allDone && block.completed) block.completed = false;
+        saveState(); renderAll();
+      }
+
+      document.getElementById('routineList').addEventListener('click', (e) => {
+        const completeBtn = e.target.closest('[data-complete-id]');
+        if (completeBtn) { e.stopPropagation(); toggleBlockComplete(completeBtn.getAttribute('data-complete-id')); return; }
+
+        const berbBtn = e.target.closest('[data-toggle-berberine]');
+        if (berbBtn) {
+          e.stopPropagation();
+          const block = (state.schedules[state.selectedDay] || []).find(b => b.id === berbBtn.getAttribute('data-toggle-berberine'));
+          if (block) {
+            block.skipped = !block.skipped;
+            if (block.skipped && block.completed) block.completed = false;
+            saveState(); renderAll();
+            showToast(block.skipped ? 'Pre-Breakfast Berberine skipped (2x/Day)' : 'Pre-Breakfast Berberine active (3x/Day)');
+          }
+          return;
+        }
+
+        const scalpBtn = e.target.closest('[data-start-scalp-timer]');
+        if (scalpBtn) {
+          e.stopPropagation();
+          startTimer(scalpBtn.getAttribute('data-start-scalp-timer'), 'Scalp Contact Countdown', 5 * 60, true);
+          playGentleHarmonicChime(); showToast('5-minute scalp timer started');
+          return;
+        }
+
+        const tToggle = e.target.closest('[data-timer-toggle]')?.getAttribute('data-timer-toggle');
+        if (tToggle && activeTimers[tToggle]) { e.stopPropagation(); activeTimers[tToggle].paused = !activeTimers[tToggle].paused; renderRoutineList(); return; }
+
+        const tClear = e.target.closest('[data-timer-clear]')?.getAttribute('data-timer-clear');
+        if (tClear && activeTimers[tClear]) { e.stopPropagation(); delete activeTimers[tClear]; renderRoutineList(); return; }
+
+        const stepRow = e.target.closest('[data-step-toggle]');
+        if (stepRow) { e.stopPropagation(); const [bId, sId] = stepRow.getAttribute('data-step-toggle').split('::'); toggleSingleStep(bId, sId); return; }
+
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) { e.stopPropagation(); openEditorSheet(editBtn.getAttribute('data-edit-id')); return; }
+
+        const headerRow = e.target.closest('[data-expand-id]');
+        if (headerRow) {
+          const block = (state.schedules[state.selectedDay] || []).find(b => b.id === headerRow.getAttribute('data-expand-id'));
+          if (block) { block.expanded = !block.expanded; saveState(); renderRoutineList(); }
+        }
+      });
+
+      document.getElementById('jumpTodayBtn').addEventListener('click', () => { state.selectedDay = new Date().getDay(); saveState(); renderAll(); });
+
+      const backdrop = document.getElementById('sheetBackdrop');
+      function openSheet(id) { closeSheets(); backdrop.classList.add('open'); const s = document.getElementById(id); s.classList.add('open'); s.setAttribute('aria-hidden', 'false'); }
+      function closeSheets() { backdrop.classList.remove('open'); document.querySelectorAll('.bottom-sheet').forEach(s => { s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); }); }
+      backdrop.addEventListener('click', closeSheets);
+      document.querySelectorAll('[data-close-sheet]').forEach(el => el.addEventListener('click', closeSheets));
+
+      document.getElementById('openSettingsBtn').addEventListener('click', async () => {
+        confirmApplyAll = false; confirmResetToday = false; confirmRestoreDefaults = false;
+        populateVoiceDropdown();
+        document.getElementById('voicePromptsToggle').checked = Boolean(state.voiceEnabled);
+        document.getElementById('chimesToggle').checked = state.chimesEnabled !== false;
+        document.getElementById('auditionPhraseInput').value = state.auditionPhrase || '';
+        document.getElementById('autoTimerToggle').checked = state.autoStartBerberineTimer !== false;
+        const optBerb = (state.schedules[state.selectedDay] || []).find(b => b.isOptionalBerberine);
+        document.getElementById('globalBerberine3xToggle').checked = Boolean(optBerb && !optBerb.skipped);
+        document.getElementById('applyAllDaysLabel').textContent = "Apply Today's Schedule to All 7 Days";
+        document.getElementById('resetTodayLabel').textContent = "Reset Today's Progress";
+        document.getElementById('restoreDefaultsLabel').textContent = "Restore Factory 10-Block Protocol";
+        document.getElementById('telStorage').textContent = storageBackend;
+        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        document.getElementById('telMode').textContent = isStandalone ? 'Standalone Web App' : 'Safari Tab';
+        await renderVaultList();
+        openSheet('settingsSheet');
+      });
+
+      document.getElementById('refreshVoicesBtn').addEventListener('click', () => { populateVoiceDropdown(); showToast('System voices refreshed'); });
+      document.getElementById('voicePromptsToggle').addEventListener('change', (e) => { state.voiceEnabled = e.target.checked; saveState(); });
+      document.getElementById('chimesToggle').addEventListener('change', (e) => { state.chimesEnabled = e.target.checked; saveState(); });
+      document.getElementById('playChimeBtn').addEventListener('click', () => playGentleHarmonicChime(true));
+      document.getElementById('voiceSelect').addEventListener('change', (e) => {
+        state.voiceURI = e.target.value; saveState();
+        const telVoice = document.getElementById('telVoice');
+        if (telVoice) telVoice.textContent = e.target.options[e.target.selectedIndex]?.textContent || 'Samantha (en-US)';
+      });
+      document.getElementById('auditionPhraseInput').addEventListener('input', (e) => { state.auditionPhrase = e.target.value; saveState(); });
+      document.getElementById('previewVoiceBtn').addEventListener('click', () => {
+        speakPrompt(document.getElementById('auditionPhraseInput').value || 'Fasted Thiotacid protocol complete.', '', true);
+      });
+
+      document.getElementById('globalBerberine3xToggle').addEventListener('change', (e) => {
+        const active3x = e.target.checked;
+        DAYS.forEach(d => {
+          (state.schedules[d.id] || []).forEach(b => {
+            if (b.isOptionalBerberine) { b.skipped = !active3x; if (!active3x) b.completed = false; }
+          });
+        });
+        saveState(); renderAll();
+        showToast(active3x ? '3x/Day Berberine enabled across week' : '2x/Day Berberine set across week');
+      });
+
+      document.getElementById('autoTimerToggle').addEventListener('change', (e) => { state.autoStartBerberineTimer = e.target.checked; saveState(); });
+
+      document.getElementById('applyAllDaysBtn').addEventListener('click', () => {
+        const label = document.getElementById('applyAllDaysLabel');
+        if (!confirmApplyAll) { confirmApplyAll = true; label.textContent = 'Tap Again to Confirm Copy to All 7 Days'; return; }
+        confirmApplyAll = false;
+        const source = state.schedules[state.selectedDay] || [];
+        DAYS.forEach(d => {
+          if (d.id === state.selectedDay) return;
+          state.schedules[d.id] = source.map((b, idx) => ({
+            ...JSON.parse(JSON.stringify(b)), id: `blk_${d.id}_${Date.now()}_${idx}`, completed: false,
+            steps: (b.steps || []).map((s, sIdx) => ({ ...s, id: `st_${d.id}_${Date.now()}_${idx}_${sIdx}`, done: false }))
+          }));
+        });
+        saveState(); closeSheets(); renderAll(); showToast('Schedule applied to all 7 days');
+      });
+
+      document.getElementById('resetTodayBtn').addEventListener('click', () => {
+        const label = document.getElementById('resetTodayLabel');
+        if (!confirmResetToday) { confirmResetToday = true; label.textContent = 'Tap Again to Confirm Reset'; return; }
+        confirmResetToday = false;
+        (state.schedules[state.selectedDay] || []).forEach(b => { b.completed = false; if (b.steps) b.steps.forEach(s => { s.done = false; }); });
+        activeTimers = {}; saveState(); closeSheets(); renderAll(); showToast("Today's progress reset");
+      });
+
+      document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+        const label = document.getElementById('restoreDefaultsLabel');
+        if (!confirmRestoreDefaults) { confirmRestoreDefaults = true; label.textContent = 'Tap Again to Restore Factory Protocol'; return; }
+        confirmRestoreDefaults = false;
+        DAYS.forEach(d => { state.schedules[d.id] = buildDefaultDayBlocks(d.id); });
+        activeTimers = {}; saveState(); closeSheets(); renderAll(); showToast('Factory 10-block protocol restored');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `circadian-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url); showToast('JSON backup exported');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || ''));
+            if (!imported || !imported.schedules) throw new Error('Invalid');
+            state = { ...createInitialState(), ...imported };
+            saveState(); closeSheets(); renderAll(); showToast('JSON backup restored');
+          } catch (err) { showToast('Invalid JSON backup file'); }
+        };
+        reader.readAsText(file); e.target.value = '';
+      });
+
+      /* Block Editor */
+      function updateEditorDurationPreview() {
+        const isFlex = document.getElementById('editFlexToggle').checked;
+        document.getElementById('editDurationPreview').textContent = isFlex ? 'Flexible' : formatDuration(document.getElementById('editStartInput').value, document.getElementById('editEndInput').value);
+      }
+      document.getElementById('editStartInput').addEventListener('change', updateEditorDurationPreview);
+      document.getElementById('editEndInput').addEventListener('change', updateEditorDurationPreview);
+      document.getElementById('editFlexToggle').addEventListener('change', updateEditorDurationPreview);
+
+      function renderEditorSteps() {
+        const container = document.getElementById('editStepsList');
+        container.innerHTML = '';
+        editorDraftSteps.forEach((step, idx) => {
+          const row = document.createElement('div');
+          row.className = 'step-edit-row';
+          row.innerHTML = `<input type="text" class="ios-field" placeholder="Supplement, product, or step..." value="${escapeHtml(step.text)}" data-step-input="${idx}" />
+            <button type="button" class="step-remove-btn" data-step-remove="${idx}" aria-label="Remove step">✕</button>`;
+          container.appendChild(row);
+        });
+      }
+      document.getElementById('editStepsList').addEventListener('input', (e) => {
+        const idx = e.target.getAttribute('data-step-input');
+        if (idx !== null && editorDraftSteps[idx]) editorDraftSteps[idx].text = e.target.value;
+      });
+      document.getElementById('editStepsList').addEventListener('click', (e) => {
+        const rem = e.target.closest('[data-step-remove]');
+        if (rem) { editorDraftSteps.splice(Number(rem.getAttribute('data-step-remove')), 1); renderEditorSteps(); }
+      });
+      document.getElementById('addStepFieldBtn').addEventListener('click', () => {
+        editorDraftSteps.push({ id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text: '', done: false });
+        renderEditorSteps();
+      });
+
+      async function openEditorSheet(blockId) {
+        editingBlockId = blockId; confirmDeleteBlock = false;
+        const blocks = state.schedules[state.selectedDay] || [];
+        const existing = blockId ? blocks.find(b => b.id === blockId) : null;
+        document.getElementById('editorSheetTitle').textContent = existing ? 'Edit Block' : 'New Block';
+        const delBtn = document.getElementById('deleteBlockBtn');
+        delBtn.style.display = existing ? 'inline-block' : 'none'; delBtn.textContent = 'Delete';
+
+        const clips = await getAllVaultClips();
+        const clipSel = document.getElementById('editClipSelect');
+        clipSel.innerHTML = '<option value="">Use System Voice (Samantha)</option>';
+        clips.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id; opt.textContent = c.name;
+          clipSel.appendChild(opt);
+        });
+
+        if (existing) {
+          document.getElementById('editTitleInput').value = existing.title;
+          document.getElementById('editStartInput').value = existing.startTime || '08:00';
+          document.getElementById('editEndInput').value = existing.endTime || '11:00';
+          document.getElementById('editFlexToggle').checked = Boolean(existing.isFlex);
+          document.getElementById('editRationaleInput').value = existing.rationale || '';
+          document.getElementById('editPromptInput').value = existing.voicePrompt || '';
+          clipSel.value = existing.assignedClipId || '';
+          editorDraftSteps = JSON.parse(JSON.stringify(existing.steps || []));
+        } else {
+          document.getElementById('editTitleInput').value = '';
+          document.getElementById('editStartInput').value = '08:00';
+          document.getElementById('editEndInput').value = '11:00';
+          document.getElementById('editFlexToggle').checked = false;
+          document.getElementById('editRationaleInput').value = '';
+          document.getElementById('editPromptInput').value = '';
+          clipSel.value = '';
+          editorDraftSteps = [{ id: `st_${Date.now()}_1`, text: '', done: false }];
+        }
+        updateEditorDurationPreview(); renderEditorSteps(); openSheet('editorSheet');
+      }
+
+      document.getElementById('addBlockBtn').addEventListener('click', () => openEditorSheet(null));
+      document.getElementById('saveBlockBtn').addEventListener('click', () => {
+        const title = document.getElementById('editTitleInput').value.trim() || 'Routine Block';
+        const startTime = document.getElementById('editStartInput').value || '08:00';
+        const endTime = document.getElementById('editEndInput').value || '11:00';
+        const isFlex = document.getElementById('editFlexToggle').checked;
+        const rationale = document.getElementById('editRationaleInput').value.trim();
+        const voicePrompt = document.getElementById('editPromptInput').value.trim() || `${title} complete.`;
+        const assignedClipId = document.getElementById('editClipSelect').value || '';
+        const cleanSteps = editorDraftSteps.filter(s => s.text && s.text.trim()).map(s => ({
+          id: s.id || `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          text: s.text.trim(), done: Boolean(s.done), hasFiveMinTimer: Boolean(s.hasFiveMinTimer)
+        }));
+        const blocks = state.schedules[state.selectedDay] || [];
+        if (editingBlockId) {
+          const idx = blocks.findIndex(b => b.id === editingBlockId);
+          if (idx !== -1) blocks[idx] = { ...blocks[idx], title, startTime, endTime, isFlex, rationale, voicePrompt, assignedClipId, steps: cleanSteps };
+          showToast('Block updated');
+        } else {
+          blocks.push({ id: `blk_${Date.now()}`, title, startTime, endTime, isFlex, isOptionalBerberine: false, skipped: false, completed: false, expanded: true, rationale, voicePrompt, assignedClipId, steps: cleanSteps });
+          showToast('New block added');
+        }
+        state.schedules[state.selectedDay] = sortBlocks(blocks);
+        saveState(); closeSheets(); renderAll();
+      });
+
+      document.getElementById('deleteBlockBtn').addEventListener('click', () => {
+        if (!editingBlockId) return;
+        const delBtn = document.getElementById('deleteBlockBtn');
+        if (!confirmDeleteBlock) { confirmDeleteBlock = true; delBtn.textContent = 'Confirm Delete'; return; }
+        state.schedules[state.selectedDay] = (state.schedules[state.selectedDay] || []).filter(b => b.id !== editingBlockId);
+        delete activeTimers[editingBlockId];
+        saveState(); closeSheets(); renderAll(); showToast('Block removed');
+      });
+
+      function init() { resizeCanvas(); renderAll(); requestAnimationFrame(animateAlignmentCanvas); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
+  </script>
+</body>
+</html>
