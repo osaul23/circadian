@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#000000;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Circadian" />
   <meta name="theme-color" content="#000000" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Ccircle cx='90' cy='90' r='56' fill='none' stroke='%235AC8FA' stroke-width='4.5'/%3E%3Ccircle cx='90' cy='90' r='36' fill='none' stroke='%23818CF8' stroke-width='3' opacity='0.85'/%3E%3Ccircle cx='90' cy='90' r='10' fill='%235AC8FA'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-startup-image" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1179 2556'%3E%3Crect width='1179' height='2556' fill='%23000000'/%3E%3Ccircle cx='589.5' cy='1278' r='110' fill='none' stroke='%235AC8FA' stroke-width='7' opacity='0.9'/%3E%3Ccircle cx='589.5' cy='1278' r='70' fill='none' stroke='%23818CF8' stroke-width='5' opacity='0.75'/%3E%3Ccircle cx='589.5' cy='1278' r='18' fill='%235AC8FA'/%3E%3C/svg%3E" />
   <title>Circadian</title>
   <style>
     :root {
@@ -37,7 +39,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
-      background-color: var(--bg-base);
+      background-color: #000000;
       color: var(--label-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -105,10 +107,28 @@
       -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 0.5px solid var(--hairline); overflow: hidden;
     }
-    .alignment-header { padding: 16px 18px 4px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .alignment-title-group { display: flex; flex-direction: column; gap: 3px; }
+    .score-hero-tap {
+      width: 100%; border: none; background: transparent; color: inherit;
+      text-align: left; padding: 16px 18px 4px; cursor: pointer; display: block;
+    }
+    .alignment-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .alignment-title-group { display: flex; flex-direction: column; gap: 4px; }
+    .score-eyebrow-row { display: flex; align-items: center; gap: 8px; }
     .alignment-eyebrow { font-size: 13px; font-weight: 600; color: var(--label-secondary); }
-    .alignment-percent { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2.5px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.02em; text-transform: uppercase;
+      border: 0.5px solid rgba(90, 200, 250, 0.35);
+      background: rgba(90, 200, 250, 0.14); color: var(--accent-cyan);
+    }
+    .tier-badge.tier-optimal { border-color: rgba(90, 200, 250, 0.48); background: rgba(90, 200, 250, 0.18); color: var(--accent-cyan); }
+    .tier-badge.tier-good { border-color: rgba(48, 209, 88, 0.4); background: rgba(48, 209, 88, 0.14); color: var(--accent-green); }
+    .tier-badge.tier-fair { border-color: rgba(255, 214, 10, 0.4); background: rgba(255, 214, 10, 0.14); color: var(--accent-amber); }
+    .tier-badge.tier-attention { border-color: rgba(255, 69, 58, 0.38); background: rgba(255, 69, 58, 0.12); color: var(--accent-red); }
+    .score-number-row { display: flex; align-items: baseline; gap: 6px; }
+    .alignment-percent { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.02; }
+    .score-denom { font-size: 15px; font-weight: 600; color: var(--label-tertiary); font-variant-numeric: tabular-nums; }
     .alignment-meta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     .streak-pill {
       display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
@@ -116,9 +136,25 @@
       border: 0.5px solid var(--hairline); font-size: 12px; font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
+    .streak-pill.active-streak { border-color: rgba(48, 209, 88, 0.35); background: rgba(48, 209, 88, 0.12); color: var(--accent-green); }
     .completion-count { font-size: 12.5px; font-weight: 500; color: var(--label-secondary); font-variant-numeric: tabular-nums; }
-    .visualizer-wrap { position: relative; width: 100%; height: 156px; }
-    #alignmentCanvas { display: block; width: 100%; height: 156px; }
+    .visualizer-wrap { position: relative; width: 100%; height: 146px; }
+    #alignmentCanvas { display: block; width: 100%; height: 146px; }
+
+    .horizon-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 0 16px 14px;
+    }
+    .horizon-tile {
+      padding: 9px 10px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); border: 0.5px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+    }
+    .horizon-k { font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; color: var(--label-tertiary); text-transform: uppercase; }
+    .horizon-v-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+    .horizon-v { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--label-primary); }
+    .horizon-tag { font-size: 11px; font-weight: 600; color: var(--accent-cyan); }
+
     .up-next-footer {
       padding: 12px 16px; border-top: 0.5px solid var(--hairline);
       background: rgba(255,255,255,0.025);
@@ -169,6 +205,8 @@
     .block-time { font-size: 13px; font-weight: 600; color: var(--accent-cyan); font-variant-numeric: tabular-nums; }
     .block-duration { font-size: 12.5px; font-weight: 500; color: var(--label-tertiary); font-variant-numeric: tabular-nums; }
     .flex-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(129, 140, 248, 0.16); color: var(--accent-indigo); }
+    .timing-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(48, 209, 88, 0.14); color: var(--accent-green); }
+    .timing-badge.drifted { background: rgba(255, 214, 10, 0.14); color: var(--accent-amber); }
     .berberine-mode-pill {
       min-height: 28px; padding: 3px 10px; border-radius: 999px;
       border: 0.5px solid var(--hairline-strong); background: rgba(255,255,255,0.08);
@@ -316,6 +354,28 @@
     .telemetry-k { color: var(--label-tertiary); font-size: 11px; }
     .telemetry-v { color: var(--accent-cyan); font-weight: 600; }
 
+    /* Oura Readiness Contributor Drawer */
+    .drawer-hero-summary {
+      padding: 16px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04); border: 0.5px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .drawer-score-big { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .drawer-resilience-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .contrib-row { padding: 12px 14px; border-bottom: 0.5px solid var(--hairline); display: flex; flex-direction: column; gap: 6px; }
+    .contrib-row:last-child { border-bottom: none; }
+    .contrib-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .contrib-name { font-size: 14px; font-weight: 600; }
+    .contrib-sub { font-size: 11.5px; color: var(--label-tertiary); }
+    .contrib-val { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .contrib-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .contrib-fill { height: 100%; border-radius: 999px; transition: width 0.35s var(--spring); }
+    .milestone-row { min-height: 46px; padding: 10px 14px; border-bottom: 0.5px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .milestone-row:last-child { border-bottom: none; }
+    .milestone-status { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .milestone-status.unlocked { background: rgba(48, 209, 88, 0.16); color: var(--accent-green); }
+    .milestone-status.locked { background: rgba(255, 255, 255, 0.07); color: var(--label-secondary); }
+
     .toast-pill {
       position: fixed; top: calc(var(--safe-top) + 10px); left: 50%;
       transform: translate(-50%, -160%); z-index: 90;
@@ -329,14 +389,14 @@
     .toast-pill.show { transform: translate(-50%, 0); }
   </style>
 </head>
-<body>
+<body style="background:#000000;">
   <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
 
   <header class="top-bar">
     <div class="top-bar-inner">
       <div class="title-row">
         <div class="title-stack">
-          <div id="dateSubtitle" class="date-subtitle">Friday, Nov 27</div>
+          <div id="dateSubtitle" class="date-subtitle">Loading...</div>
           <div class="main-title-line">
             <h1 id="mainTitle" class="main-title">Today</h1>
             <button id="jumpTodayBtn" type="button" class="jump-today-pill" style="display:none;">Today</button>
@@ -354,18 +414,43 @@
   </header>
 
   <main class="main-container">
-    <section class="alignment-card" aria-label="Daily Alignment">
-      <div class="alignment-header">
-        <div class="alignment-title-group">
-          <span class="alignment-eyebrow">Daily Alignment</span>
-          <div id="alignmentPercent" class="alignment-percent">0%</div>
+    <section class="alignment-card" aria-label="Circadian Score">
+      <button id="openScoreDrawerBtn" type="button" class="score-hero-tap" aria-label="Inspect Circadian Readiness Breakdown">
+        <div class="alignment-header">
+          <div class="alignment-title-group">
+            <div class="score-eyebrow-row">
+              <span class="alignment-eyebrow">Circadian Score</span>
+              <span id="scoreTierBadge" class="tier-badge tier-attention">Pay Attention</span>
+            </div>
+            <div class="score-number-row">
+              <div id="alignmentPercent" class="alignment-percent">0</div>
+              <span class="score-denom">/ 100</span>
+            </div>
+          </div>
+          <div class="alignment-meta-right">
+            <div id="streakPill" class="streak-pill">0 Day Streak</div>
+            <div id="completionCount" class="completion-count">0 of 9 blocks</div>
+          </div>
         </div>
-        <div class="alignment-meta-right">
-          <div id="streakPill" class="streak-pill">1 Day Streak</div>
-          <div id="completionCount" class="completion-count">0 of 9 completed</div>
+      </button>
+
+      <div class="visualizer-wrap"><canvas id="alignmentCanvas"></canvas></div>
+
+      <div id="horizonStrip" class="horizon-strip">
+        <div class="horizon-tile">
+          <span class="horizon-k">Execution</span>
+          <div class="horizon-v-row"><span id="hzAcuteVal" class="horizon-v">0</span><span id="hzAcuteTag" class="horizon-tag">Base</span></div>
+        </div>
+        <div class="horizon-tile">
+          <span class="horizon-k">Timing</span>
+          <div class="horizon-v-row"><span id="hzTimingVal" class="horizon-v">100</span><span id="hzTimingTag" class="horizon-tag">Optimal</span></div>
+        </div>
+        <div class="horizon-tile">
+          <span class="horizon-k">14D Resilience</span>
+          <div class="horizon-v-row"><span id="hzResilienceVal" class="horizon-v">Solid</span><span id="hzResilienceTag" class="horizon-tag">14d</span></div>
         </div>
       </div>
-      <div class="visualizer-wrap"><canvas id="alignmentCanvas"></canvas></div>
+
       <div class="up-next-footer">
         <button id="upNextFocusBtn" type="button" class="up-next-pill">
           <span id="upNextBadge" class="up-next-badge">Up Next</span>
@@ -380,6 +465,44 @@
   </main>
 
   <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <!-- READINESS & 9-CONTRIBUTOR SCORE DRAWER -->
+  <aside id="scoreDrawerSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="grabber-area" data-close-sheet><div class="grabber-bar"></div></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Circadian Readiness</h2>
+      <button type="button" class="sheet-close-btn" data-close-sheet>Done</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drawer-hero-summary">
+        <div>
+          <div style="font-size:12px; font-weight:600; color:var(--label-secondary); margin-bottom:4px;">COMPOSITE READINESS</div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="drawerScoreBig" class="drawer-score-big">0</span>
+            <span id="drawerTierBadge" class="tier-badge tier-attention">Pay Attention</span>
+          </div>
+        </div>
+        <div class="drawer-resilience-col">
+          <span style="font-size:11.5px; font-weight:600; color:var(--label-tertiary);">14-DAY RESILIENCE</span>
+          <span id="drawerResilienceTier" style="font-size:16px; font-weight:700; color:var(--accent-cyan);">Solid</span>
+          <span id="drawerResilienceAvg" style="font-size:12px; color:var(--label-secondary);">14d Avg: 0 / 100</span>
+        </div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-group-header">
+          <span>9 Oura-Mapped Contributors</span>
+          <span style="color:var(--accent-cyan);">Weighted 100%</span>
+        </div>
+        <div id="contributorsList" class="ios-grouped-list"></div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-group-header">Protocol Reward Milestones</div>
+        <div id="milestonesList" class="ios-grouped-list"></div>
+      </div>
+    </div>
+  </aside>
 
   <!-- SETTINGS SHEET -->
   <aside id="settingsSheet" class="bottom-sheet" aria-hidden="true">
@@ -401,6 +524,10 @@
             <label class="ios-switch"><input id="voicePromptsToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
           </div>
           <div class="ios-row">
+            <span class="ios-row-label">Dynamic Score Tier Prompts</span>
+            <label class="ios-switch"><input id="dynamicRewardVoiceToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
+          </div>
+          <div class="ios-row">
             <span class="ios-row-label">Harmonic Telemetry Chimes</span>
             <div style="display:flex; align-items:center; gap:10px;">
               <button id="playChimeBtn" type="button" class="small-pill-btn">Play Chime</button>
@@ -419,7 +546,7 @@
             </div>
           </div>
         </div>
-        <div class="ios-note">Locked to <strong>Samantha (en-US)</strong> by default with cold-start polling so iOS Safari never slips to a regional voice.</div>
+        <div class="ios-note">Locked to <strong>Samantha (en-US)</strong> by default with cold-start polling and tiered reward coaching across Optimal, Good, Fair, and Pay Attention bands.</div>
       </div>
 
       <div class="ios-group">
@@ -475,7 +602,7 @@
             <div class="telemetry-cell"><span class="telemetry-k">ACTIVE VOICE</span><span id="telVoice" class="telemetry-v">Samantha (en-US)</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">STORAGE ENGINE</span><span id="telStorage" class="telemetry-v">localStorage</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">LAUNCH MODE</span><span id="telMode" class="telemetry-v">Web App</span></div>
-            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v1.0 Standalone</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">ENGINE</span><span class="telemetry-v">Oura 9-Pillar v2</span></div>
           </div>
         </div>
       </div>
@@ -516,7 +643,7 @@
         <textarea id="editRationaleInput" class="ios-field" rows="3"></textarea>
       </div>
       <div class="ios-group">
-        <div class="ios-group-header">Spoken Completion Prompt</div>
+        <div class="ios-group-header">Base Completion Prompt</div>
         <textarea id="editPromptInput" class="ios-field" rows="2"></textarea>
       </div>
       <div class="ios-group">
@@ -562,6 +689,18 @@
 
       function isScalpWashDay(dayId) { return dayId === 1 || dayId === 3 || dayId === 5; }
 
+      function getLocalDateKey(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getYesterdayDateKey(dateObj = new Date()) {
+        const prev = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() - 1);
+        return getLocalDateKey(prev);
+      }
+
       function buildDefaultDayBlocks(dayId) {
         const hasNizoral = isScalpWashDay(dayId);
         const eveningSteps = hasNizoral ? [
@@ -578,7 +717,7 @@
         return [
           {
             id: `blk_${dayId}_1`, startTime: '06:00', endTime: '06:40', title: 'Wake Up (Fasted)',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Gives ALA a full 60-minute empty-stomach window before food while prepping your skin barrier first thing.',
             voicePrompt: 'Fasted Thiotacid protocol complete. Sixty-minute clearance window is active, and your morning skin barrier is prepped.',
             steps: [
@@ -592,14 +731,14 @@
           {
             id: `blk_${dayId}_2`, startTime: '06:40', endTime: '07:00', title: 'Pre-Breakfast (Optional)',
             isFlex: false, isOptionalBerberine: true, skipped: true, berberineTimerTitle: 'Pre-Breakfast Countdown',
-            completed: false, expanded: false, assignedClipId: '',
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Allows 40 minutes for Thiotacid to clear before introducing Berberine 20 minutes prior to breakfast.',
             voicePrompt: 'Morning Berberine logged. Twenty-minute countdown to breakfast has started.',
             steps: [{ id: `st_${dayId}_2_1`, text: 'Berberine (500 mg) with water', done: false }]
           },
           {
             id: `blk_${dayId}_3`, startTime: '07:00', endTime: '07:30', title: 'Day Start & Breakfast',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Cleanly ends the fasted ALA window without stomach upset.',
             voicePrompt: 'Breakfast logged. Fasted window closed cleanly.',
             steps: [{ id: `st_${dayId}_3_1`, text: 'Eat breakfast', done: false }]
@@ -607,14 +746,14 @@
           {
             id: `blk_${dayId}_4`, startTime: '12:40', endTime: '13:00', title: 'Pre-Lunch',
             isFlex: false, isOptionalBerberine: false, skipped: false, berberineTimerTitle: 'Pre-Lunch Countdown',
-            completed: false, expanded: false, assignedClipId: '',
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: '20-minute lead time primes AMPK and blunts the midday glucose and insulin spike to protect SHBG.',
             voicePrompt: 'Midday Berberine logged. Twenty minutes until your lunch window opens.',
             steps: [{ id: `st_${dayId}_4_1`, text: 'Berberine (500 mg) with water', done: false }]
           },
           {
             id: `blk_${dayId}_5`, startTime: '13:00', endTime: '13:45', title: 'Lunch',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Dietary fat maximizes saw palmetto and pumpkin seed absorption; food prevents zinc nausea.',
             voicePrompt: 'Lunch and midday supplements complete. Absorption parameters optimal.',
             steps: [
@@ -626,7 +765,7 @@
           },
           {
             id: `blk_${dayId}_6`, startTime: '16:30', endTime: '17:00', title: 'Post-Walk / Workout',
-            isFlex: true, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: true, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Stops sweat and scalp sebum from migrating onto the upper forehead.',
             voicePrompt: 'Post-workout rinse complete. Forehead and hairline cleared.',
             steps: [{ id: `st_${dayId}_6_1`, text: 'Quick plain-water rinse across face and front hairline within 20–30 min of sweating', done: false }]
@@ -634,28 +773,28 @@
           {
             id: `blk_${dayId}_7`, startTime: '18:40', endTime: '19:00', title: 'Pre-Dinner',
             isFlex: false, isOptionalBerberine: false, skipped: false, berberineTimerTitle: 'Pre-Dinner Countdown',
-            completed: false, expanded: false, assignedClipId: '',
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Blunts the evening insulin surge before your last meal.',
             voicePrompt: 'Evening Berberine logged. Twenty minutes until dinner.',
             steps: [{ id: `st_${dayId}_7_1`, text: 'Berberine (500 mg) with water', done: false }]
           },
           {
             id: `blk_${dayId}_8`, startTime: '19:00', endTime: '19:45', title: 'Dinner',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Leaves a 2.5 to 3 hour digestion gap before sleep so late insulin doesn’t blunt overnight growth hormone.',
             voicePrompt: 'Dinner complete. Overnight recovery digestion window is now active.',
             steps: [{ id: `st_${dayId}_8_1`, text: 'Eat dinner', done: false }]
           },
           {
             id: `blk_${dayId}_9`, startTime: '21:15', endTime: '22:00', title: 'Evening Wind-Down',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Applying 45 minutes before bed ensures serums and retinoids absorb into the skin and scalp rather than transferring onto your pillowcase.',
             voicePrompt: 'Evening scalp and retinoid protocol complete. Ready for rest.',
             steps: eveningSteps
           },
           {
             id: `blk_${dayId}_10`, startTime: '22:00', endTime: '06:00', title: 'Sleep',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, expanded: false, assignedClipId: '',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
             rationale: 'Peak overnight skin barrier repair, collagen synthesis, and follicular recovery.',
             voicePrompt: 'Sleep protocol initiated. Have a restful night.',
             steps: [{ id: `st_${dayId}_10_1`, text: 'Lights out (8-hour sleep block to 06:00 AM)', done: false }]
@@ -668,13 +807,17 @@
         DAYS.forEach(d => { schedules[d.id] = buildDefaultDayBlocks(d.id); });
         return {
           selectedDay: new Date().getDay(),
+          lastActiveDateKey: getLocalDateKey(),
           voiceEnabled: true,
+          dynamicRewardVoice: true,
           chimesEnabled: true,
           voiceURI: 'auto_samantha',
-          auditionPhrase: 'Fasted Thiotacid protocol complete. Sixty-minute clearance window is active, and your morning skin barrier is prepped.',
+          auditionPhrase: 'Fasted Thiotacid locked in on schedule. Sixty-minute clearance window active—your circadian score is pacing Optimal at ninety-two.',
           autoStartBerberineTimer: true,
-          streak: 1,
-          lastFullCompletionDate: '',
+          streak: 0,
+          completedDates: [],
+          dailyScoreHistory: {},
+          activeTimers: {},
           schedules
         };
       }
@@ -686,6 +829,16 @@
           const parsed = JSON.parse(raw);
           if (!parsed || !parsed.schedules) return createInitialState();
           if (!parsed.voiceURI) parsed.voiceURI = 'auto_samantha';
+          if (parsed.dynamicRewardVoice === undefined) parsed.dynamicRewardVoice = true;
+          if (!Array.isArray(parsed.completedDates)) {
+            parsed.completedDates = [];
+            if (parsed.lastFullCompletionDate) {
+              const legacyDate = new Date(parsed.lastFullCompletionDate);
+              if (!isNaN(legacyDate.getTime())) parsed.completedDates.push(getLocalDateKey(legacyDate));
+            }
+          }
+          if (!parsed.dailyScoreHistory || typeof parsed.dailyScoreHistory !== 'object') parsed.dailyScoreHistory = {};
+          if (!parsed.activeTimers || typeof parsed.activeTimers !== 'object') parsed.activeTimers = {};
           return parsed;
         } catch (e) { return createInitialState(); }
       }
@@ -693,7 +846,6 @@
       let state = loadState();
       let editingBlockId = null;
       let editorDraftSteps = [];
-      let activeTimers = {};
       let confirmApplyAll = false;
       let confirmResetToday = false;
       let confirmRestoreDefaults = false;
@@ -702,6 +854,38 @@
       let activeAudioPlayer = null;
 
       function saveState() { store.set(STORAGE_KEY, JSON.stringify(state)); }
+
+      function computeCurrentStreak(completedDates) {
+        const set = new Set(completedDates || []);
+        const today = new Date();
+        const todayKey = getLocalDateKey(today);
+        const yesterdayKey = getYesterdayDateKey(today);
+        let cursor = null;
+        if (set.has(todayKey)) cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        else if (set.has(yesterdayKey)) cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+        else return 0;
+
+        let count = 0;
+        while (set.has(getLocalDateKey(cursor))) {
+          count += 1;
+          cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1);
+        }
+        return count;
+      }
+
+      function syncCalendarDayIfRolledOver() {
+        const todayKey = getLocalDateKey();
+        if (state.lastActiveDateKey !== todayKey) {
+          state.selectedDay = new Date().getDay();
+          state.lastActiveDateKey = todayKey;
+          saveState();
+          return true;
+        }
+        return false;
+      }
+
+      state.streak = computeCurrentStreak(state.completedDates);
+      syncCalendarDayIfRolledOver();
 
       function toMinutes(hhmm) {
         if (!hhmm || !hhmm.includes(':')) return 0;
@@ -722,6 +906,213 @@
         return `${m}m`;
       }
       function sortBlocks(blocks) { return [...blocks].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime)); }
+
+      /* =====================================================================
+         OURA-ARCHITECTED 9-CONTRIBUTOR READINESS & 14-DAY RESILIENCE ENGINE
+         ===================================================================== */
+      function getScoreTierMeta(score) {
+        if (score >= 85) return { label: 'Optimal', cls: 'tier-optimal', color: '#5AC8FA' };
+        if (score >= 70) return { label: 'Good', cls: 'tier-good', color: '#30D158' };
+        if (score >= 60) return { label: 'Fair', cls: 'tier-fair', color: '#FFD60A' };
+        return { label: 'Pay Attention', cls: 'tier-attention', color: '#FF453A' };
+      }
+
+      function getResilienceTier(avg14) {
+        if (avg14 >= 92) return 'Exceptional';
+        if (avg14 >= 85) return 'Strong';
+        if (avg14 >= 75) return 'Solid';
+        if (avg14 >= 65) return 'Adequate';
+        return 'Limited';
+      }
+
+      function computeBlockTimingFactor(block, dayId) {
+        if (!block || !block.completed) return 0;
+        if (block.isFlex || !block.completedAtMs) return 1.0;
+        const realTodayId = new Date().getDay();
+        if (dayId !== realTodayId) return 1.0;
+        const dt = new Date(block.completedAtMs);
+        const actualMin = dt.getHours() * 60 + dt.getMinutes();
+        const startMin = toMinutes(block.startTime);
+        let endMin = toMinutes(block.endTime);
+        if (endMin <= startMin) endMin += 1440;
+        let adjActual = actualMin;
+        if (startMin >= 1200 && actualMin < 360) adjActual += 1440;
+
+        let drift = 0;
+        if (adjActual < startMin - 20) drift = (startMin - 20) - adjActual;
+        else if (adjActual > endMin + 30) drift = adjActual - (endMin + 30);
+
+        if (drift <= 0) return 1.0;
+        if (drift <= 45) return 0.85;
+        if (drift <= 90) return 0.72;
+        return 0.60;
+      }
+
+      function getBlockCompletionRatio(block) {
+        if (!block) return 0;
+        if (block.completed) return 1.0;
+        const steps = block.steps || [];
+        if (!steps.length) return 0;
+        const done = steps.filter(s => s.done).length;
+        return (done / steps.length) * 0.65;
+      }
+
+      function evaluateCircadianReadiness(dayId) {
+        const blocks = sortBlocks(state.schedules[dayId] || []);
+        const active = blocks.filter(b => !b.skipped);
+        const doneBlocks = active.filter(b => b.completed).length;
+        const totalBlocks = active.length;
+
+        const findByTitle = (sub) => blocks.find(b => (b.title || '').toLowerCase().includes(sub));
+        const wakeBlk = findByTitle('wake up');
+        const preBfBlk = findByTitle('pre-breakfast');
+        const bfBlk = findByTitle('breakfast') && !findByTitle('breakfast').isOptionalBerberine ? findByTitle('breakfast') : blocks.find(b => b.id.endsWith('_3'));
+        const preLunchBlk = findByTitle('pre-lunch');
+        const lunchBlk = blocks.find(b => (b.title || '').toLowerCase() === 'lunch') || findByTitle('lunch');
+        const postWkBlk = findByTitle('post-walk') || findByTitle('workout');
+        const preDinBlk = findByTitle('pre-dinner');
+        const dinnerBlk = blocks.find(b => (b.title || '').toLowerCase() === 'dinner') || findByTitle('dinner');
+        const eveningBlk = findByTitle('evening');
+        const sleepBlk = findByTitle('sleep');
+
+        // Rolling 14-day & 30-day history averages
+        const historyEntries = Object.entries(state.dailyScoreHistory || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        const last14 = historyEntries.slice(-14).map(e => e[1]);
+        const last30 = historyEntries.slice(-30).map(e => e[1]);
+
+        // Contributor 1: Recovery Index — Fasted ALA Clearance (14%)
+        const wakeRatio = getBlockCompletionRatio(wakeBlk);
+        const wakeTiming = wakeBlk?.completed ? computeBlockTimingFactor(wakeBlk, dayId) : 1.0;
+        const c1 = Math.round(wakeRatio * 100 * (0.75 + 0.25 * wakeTiming));
+
+        // Contributor 2: Resting Heart Rate — Pre-Sleep Digestion Gap (12%)
+        const dinRatio = getBlockCompletionRatio(dinnerBlk);
+        const dinTiming = dinnerBlk?.completed ? computeBlockTimingFactor(dinnerBlk, dayId) : 1.0;
+        const c2 = Math.round(dinRatio * 100 * (0.70 + 0.30 * dinTiming));
+
+        // Contributor 3: Sleep — Overnight Recovery Block 22:00-06:00 (14%)
+        const sleepRatio = getBlockCompletionRatio(sleepBlk);
+        const sleepTiming = sleepBlk?.completed ? computeBlockTimingFactor(sleepBlk, dayId) : 1.0;
+        const c3 = Math.round(sleepRatio * 100 * (0.75 + 0.25 * sleepTiming));
+
+        // Contributor 4: Sleep Balance — 14-Day Cumulative Recovery (10%)
+        const todayRecoveryPair = Math.round(((sleepRatio + getBlockCompletionRatio(eveningBlk)) / 2) * 100);
+        const hist14Avg = last14.length ? (last14.reduce((a, b) => a + b, 0) / last14.length) : todayRecoveryPair;
+        const c4 = Math.round(last14.length ? (todayRecoveryPair * 0.45 + hist14Avg * 0.55) : todayRecoveryPair);
+
+        // Contributor 5: Sleep Regularity — Anchor Timing Consistency (12%)
+        const anchorBlocks = [wakeBlk, bfBlk, dinnerBlk, sleepBlk].filter(Boolean);
+        const completedAnchors = anchorBlocks.filter(b => b.completed);
+        let timingScore = 100;
+        if (completedAnchors.length > 0) {
+          const avgFactor = completedAnchors.reduce((acc, b) => acc + computeBlockTimingFactor(b, dayId), 0) / completedAnchors.length;
+          timingScore = Math.round(avgFactor * 100);
+        }
+        const c5 = completedAnchors.length ? timingScore : 0;
+
+        // Contributor 6: HRV Balance — AMPK & Berberine Priming (12%)
+        const activeBerbs = [preBfBlk, preLunchBlk, preDinBlk].filter(b => b && !b.skipped);
+        const berbAvg = activeBerbs.length
+          ? activeBerbs.reduce((acc, b) => acc + getBlockCompletionRatio(b), 0) / activeBerbs.length
+          : 0;
+        const earlyMealPenalty = [preBfBlk, preLunchBlk, preDinBlk].some(b => b && (state.activeTimers || {})[b.id]) ? 0.85 : 1.0;
+        const c6 = Math.round(berbAvg * 100 * earlyMealPenalty);
+
+        // Contributor 7: Body Temperature — Topical & Scalp Barrier Cadence (12%)
+        const amSkinSteps = (wakeBlk?.steps || []).slice(1);
+        const amSkinRatio = amSkinSteps.length ? (amSkinSteps.filter(s => s.done).length / amSkinSteps.length) : wakeRatio;
+        const pmSkinRatio = getBlockCompletionRatio(eveningBlk);
+        const c7 = Math.round(((amSkinRatio * 0.4) + (pmSkinRatio * 0.6)) * 100);
+
+        // Contributor 8: Previous Day Activity — Fat-Soluble Stack & Sweat Clearance (7%)
+        const lunchRatio = getBlockCompletionRatio(lunchBlk);
+        const rinseRatio = getBlockCompletionRatio(postWkBlk);
+        const c8 = Math.round(((lunchRatio * 0.6) + (rinseRatio * 0.4)) * 100);
+
+        // Contributor 9: Activity Balance — 7-Day Protocol Load & Rhythm (7%)
+        const weekScores = DAYS.map(d => {
+          const blks = (state.schedules[d.id] || []).filter(b => !b.skipped);
+          if (!blks.length) return 0;
+          return blks.reduce((s, b) => s + getBlockCompletionRatio(b), 0) / blks.length;
+        });
+        const activeWeekDays = weekScores.filter(v => v > 0);
+        const weekAvgPct = activeWeekDays.length ? Math.round((activeWeekDays.reduce((a, b) => a + b, 0) / activeWeekDays.length) * 100) : 0;
+        const c9 = weekAvgPct;
+
+        const contributors = [
+          { id: 'c1', name: 'Fasted ALA Clearance', ouraMap: 'Recovery Index • 14%', weight: 0.14, score: c1 },
+          { id: 'c2', name: 'Pre-Sleep Digestion Gap', ouraMap: 'Resting Heart Rate • 12%', weight: 0.12, score: c2 },
+          { id: 'c3', name: 'Overnight Sleep Block', ouraMap: 'Sleep • 14%', weight: 0.14, score: c3 },
+          { id: 'c4', name: '14-Day Recovery Balance', ouraMap: 'Sleep Balance • 10%', weight: 0.10, score: c4 },
+          { id: 'c5', name: 'Anchor Timing Regularity', ouraMap: 'Sleep Regularity • 12%', weight: 0.12, score: c5 },
+          { id: 'c6', name: 'AMPK & Berberine Priming', ouraMap: 'HRV Balance • 12%', weight: 0.12, score: c6 },
+          { id: 'c7', name: 'Topical & Scalp Cadence', ouraMap: 'Body Temperature • 12%', weight: 0.12, score: c7 },
+          { id: 'c8', name: 'Fat-Soluble & Sweat Rinse', ouraMap: 'Previous Day Activity • 7%', weight: 0.07, score: c8 },
+          { id: 'c9', name: '7-Day Protocol Rhythm', ouraMap: 'Activity Balance • 7%', weight: 0.07, score: c9 }
+        ];
+
+        const composite = Math.min(100, Math.max(0, Math.round(
+          contributors.reduce((sum, item) => sum + item.score * item.weight, 0)
+        )));
+
+        // Acute execution sub-score (weighted today completion)
+        const acuteExecution = totalBlocks
+          ? Math.round((active.reduce((sum, b) => sum + getBlockCompletionRatio(b), 0) / totalBlocks) * 100)
+          : 0;
+
+        // 14-day Resilience average incorporating today's live score
+        const combined14 = last14.length ? [...last14.slice(-13), composite] : [composite];
+        const resilienceAvg = Math.round(combined14.reduce((a, b) => a + b, 0) / combined14.length);
+        const resilienceTier = getResilienceTier(resilienceAvg);
+
+        // Custom-added blocks bonus blend if user added extra blocks beyond factory 10
+        const extraBlocks = active.filter(b => !/^blk_\d+_([1-9]|10)$/.test(b.id));
+        let finalScore = composite;
+        if (extraBlocks.length > 0) {
+          const extraAvg = Math.round((extraBlocks.reduce((s, b) => s + getBlockCompletionRatio(b), 0) / extraBlocks.length) * 100);
+          finalScore = Math.round(composite * 0.88 + extraAvg * 0.12);
+        }
+
+        return {
+          score: finalScore,
+          tier: getScoreTierMeta(finalScore),
+          acuteExecution,
+          timingScore: completedAnchors.length ? timingScore : 100,
+          resilienceAvg,
+          resilienceTier,
+          doneBlocks,
+          totalBlocks,
+          contributors,
+          last30Count: last30.length
+        };
+      }
+
+      /* Tiered Reward & Voice Prompt Generator (Samantha en-US, Zero Emojis) */
+      function buildTieredRewardVoicePrompt(block, evalData) {
+        const basePrompt = block.voicePrompt || `${block.title} complete.`;
+        if (state.dynamicRewardVoice === false) return basePrompt;
+
+        const score = evalData.score;
+        const timingFactor = computeBlockTimingFactor(block, state.selectedDay);
+        const timingNote = timingFactor < 1.0
+          ? 'Timing drifted slightly outside the optimal window, trimming a few precision points.'
+          : '';
+
+        if (evalData.doneBlocks === evalData.totalBlocks && evalData.totalBlocks > 0) {
+          return `${basePrompt} Full protocol alignment achieved. Circadian score is ${score} out of one hundred, ${evalData.tier.label} tier, with fourteen-day resilience rated ${evalData.resilienceTier}.`;
+        }
+
+        if (score >= 85) {
+          return `${basePrompt} Optimal tier unlocked. Your circadian readiness score is pacing at ${score} out of one hundred.`;
+        }
+        if (score >= 70) {
+          return `${basePrompt} ${timingNote} Good tier active at ${score} out of one hundred—stay on schedule to push into Optimal.`.replace(/\s+/g, ' ');
+        }
+        if (score >= 60) {
+          return `${basePrompt} ${timingNote} Score is holding in the Fair band at ${score}. Lock in your next anchor window to climb back into Good.`.replace(/\s+/g, ' ');
+        }
+        return `${basePrompt} Score is ${score} out of one hundred. Focus on your high-leverage evening wind-down and sleep anchor to protect tomorrow's baseline.`;
+      }
 
       /* Cold-start-proof Samantha (en-US) Voice Lock */
       let audioContext = null;
@@ -779,7 +1170,7 @@
         }
       } catch (e) {}
 
-      function playGentleHarmonicChime(force = false) {
+      function playGentleHarmonicChime(force = false, tierScore = 80) {
         if (!force && !state.chimesEnabled) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -787,11 +1178,14 @@
           if (!audioContext) audioContext = new AudioCtx();
           if (audioContext.state === 'suspended') audioContext.resume();
           const now = audioContext.currentTime;
-          [523.25, 659.25, 783.99, 987.77].forEach((f, idx) => {
+          const notes = tierScore >= 85
+            ? [523.25, 659.25, 783.99, 987.77, 1174.66]
+            : [523.25, 659.25, 783.99, 987.77];
+          notes.forEach((f, idx) => {
             const osc = audioContext.createOscillator();
             const gain = audioContext.createGain();
             osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-            const start = now + idx * 0.05;
+            const start = now + idx * 0.048;
             osc.frequency.setValueAtTime(f, start);
             gain.gain.setValueAtTime(0.0001, start);
             gain.gain.exponentialRampToValueAtTime(0.055 / (idx + 1), start + 0.03);
@@ -870,8 +1264,8 @@
         } catch (e) { return false; }
       }
 
-      async function speakPrompt(text, clipId = '', bypassEnabled = false) {
-        playGentleHarmonicChime();
+      async function speakPrompt(text, clipId = '', bypassEnabled = false, tierScore = 80) {
+        playGentleHarmonicChime(false, tierScore);
         if (!bypassEnabled && !state.voiceEnabled) return;
         if (clipId) {
           const played = await playClipById(clipId);
@@ -973,36 +1367,76 @@
         showToast(added > 0 ? `Imported ${added} audio clip${added === 1 ? '' : 's'}` : 'No audio clips found');
       });
 
+      /* Wall-Clock Target Timestamp Timers */
+      function getTimerRemainingSec(t) {
+        if (!t) return 0;
+        if (t.paused) return Math.max(0, Math.ceil((t.remainingMs || 0) / 1000));
+        return Math.max(0, Math.ceil((t.endTimeMs - Date.now()) / 1000));
+      }
+
+      function formatTimerClock(sec) {
+        const clamped = Math.max(0, sec);
+        return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+      }
+
       function startTimer(blockId, label, durationSeconds, isScalp = false) {
-        activeTimers[blockId] = { label, remainingSec: durationSeconds, paused: false, isScalp };
+        const durationMs = durationSeconds * 1000;
+        state.activeTimers[blockId] = {
+          label,
+          endTimeMs: Date.now() + durationMs,
+          remainingMs: durationMs,
+          paused: false,
+          isScalp
+        };
+        saveState();
         renderRoutineList();
       }
-      function formatTimerClock(sec) {
-        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-      }
-      setInterval(() => {
-        const ids = Object.keys(activeTimers);
+
+      function reconcileTimers(announceExpired = true) {
+        const timers = state.activeTimers || {};
+        const ids = Object.keys(timers);
         if (!ids.length) return;
+        let changed = false;
         let finishedAny = false;
+        const now = Date.now();
+
         ids.forEach(id => {
-          const t = activeTimers[id];
-          if (!t.paused && t.remainingSec > 0) {
-            t.remainingSec -= 1;
-            const readout = document.querySelector(`[data-timer-readout="${id}"]`);
-            if (readout) readout.textContent = formatTimerClock(t.remainingSec);
-            if (t.remainingSec === 0) {
-              finishedAny = true;
-              const msg = t.isScalp ? 'Five-minute scalp contact complete. Rinse and dry completely.' : `${t.label} complete. Your meal window is open.`;
-              speakPrompt(msg);
+          const t = timers[id];
+          if (!t || t.paused) return;
+          const remainingMs = t.endTimeMs - now;
+          const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
+          const readout = document.querySelector(`[data-timer-readout="${id}"]`);
+          if (readout) readout.textContent = formatTimerClock(remainingSec);
+
+          if (remainingMs <= 0) {
+            finishedAny = true;
+            changed = true;
+            const msg = t.isScalp
+              ? 'Five-minute scalp contact complete. Rinse and dry completely.'
+              : `${t.label} complete. Your meal window is open.`;
+            delete timers[id];
+            if (announceExpired) {
+              speakPrompt(msg, '', false, 88);
               showToast(msg);
-              delete activeTimers[id];
             }
           }
         });
-        if (finishedAny) renderRoutineList();
-      }, 1000);
 
-      /* High-DPI Daily Alignment Wave & Orbital Visualizer */
+        if (changed) saveState();
+        if (finishedAny) renderAll();
+      }
+
+      reconcileTimers(false);
+      setInterval(() => reconcileTimers(true), 500);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const rolled = syncCalendarDayIfRolledOver();
+          reconcileTimers(true);
+          if (rolled) renderAll();
+        }
+      });
+
+      /* High-DPI Circadian Coherence Wave & Orbital Visualizer */
       const canvas = document.getElementById('alignmentCanvas');
       const ctx = canvas.getContext('2d');
       let targetAlignment = 0;
@@ -1011,16 +1445,16 @@
       let rippleAlpha = 0;
       const PARTICLES = Array.from({ length: 42 }, (_, i) => ({
         angle: (i / 42) * Math.PI * 2, ring: i % 2, phase: Math.random() * Math.PI * 2,
-        driftX: (Math.random() - 0.5) * 230, driftY: (Math.random() - 0.5) * 96,
+        driftX: (Math.random() - 0.5) * 230, driftY: (Math.random() - 0.5) * 90,
         speed: 0.4 + Math.random() * 0.65, size: 1.5 + Math.random() * 1.5
       }));
 
-      function pulseAlignmentRing() { rippleRadius = 14; rippleAlpha = 0.75; }
+      function pulseAlignmentRing() { rippleRadius = 14; rippleAlpha = 0.78; }
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
         const rect = canvas.getBoundingClientRect();
         const w = Math.max(rect.width || 0, canvas.parentElement.clientWidth || 320);
-        const h = 156;
+        const h = 146;
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
         }
@@ -1034,10 +1468,10 @@
         const a = visualAlignment, decoherence = 1 - a;
         const rect = canvas.getBoundingClientRect();
         const w = Math.max(rect.width || 0, canvas.parentElement.clientWidth || 320);
-        const h = 156, cx = w * 0.5, cy = h * 0.5;
+        const h = 146, cx = w * 0.5, cy = h * 0.5;
         ctx.clearRect(0, 0, w, h);
 
-        const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 62 + a * 58);
+        const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 60 + a * 56);
         aura.addColorStop(0, `rgba(90, 200, 250, ${0.14 + a * 0.22})`);
         aura.addColorStop(0.58, `rgba(129, 140, 248, ${0.07 + a * 0.16})`);
         aura.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1046,11 +1480,11 @@
         for (let wIdx = 0; wIdx < 3; wIdx++) {
           ctx.beginPath();
           const freq = 1.6 + wIdx * 0.55 + decoherence * 1.4;
-          const amp = (11 + wIdx * 4.5) * (0.45 + a * 0.55);
+          const amp = (10 + wIdx * 4.2) * (0.45 + a * 0.55);
           const speed = t * (1.1 + wIdx * 0.28) * (wIdx % 2 === 0 ? 1 : -1);
           for (let x = 0; x <= w; x += 4) {
             const normX = x / w, envelope = Math.sin(normX * Math.PI);
-            const jitter = decoherence * Math.sin(x * 0.06 + t * 4.2 + wIdx) * 4.5;
+            const jitter = decoherence * Math.sin(x * 0.06 + t * 4.2 + wIdx) * 4.2;
             const y = cy + Math.sin(normX * Math.PI * 2 * freq + speed + wIdx) * amp * envelope + jitter;
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
@@ -1059,9 +1493,9 @@
         }
 
         [
-          { rx: 52, ry: 52, tilt: 0, color: `rgba(90, 200, 250, ${0.16 + a * 0.62})` },
-          { rx: 66, ry: 24, tilt: -0.36, color: `rgba(129, 140, 248, ${0.14 + a * 0.48})` },
-          { rx: 66, ry: 24, tilt: 0.36, color: `rgba(90, 200, 250, ${0.12 + a * 0.42})` }
+          { rx: 49, ry: 49, tilt: 0, color: `rgba(90, 200, 250, ${0.16 + a * 0.62})` },
+          { rx: 63, ry: 22, tilt: -0.36, color: `rgba(129, 140, 248, ${0.14 + a * 0.48})` },
+          { rx: 63, ry: 22, tilt: 0.36, color: `rgba(90, 200, 250, ${0.12 + a * 0.42})` }
         ].forEach((ring, idx) => {
           ctx.save(); ctx.translate(cx, cy);
           ctx.rotate(ring.tilt + decoherence * Math.sin(t * 1.5 + idx) * 0.25);
@@ -1073,7 +1507,7 @@
         });
 
         PARTICLES.forEach((p, idx) => {
-          const radius = p.ring === 0 ? 52 : 38;
+          const radius = p.ring === 0 ? 49 : 36;
           const theta = p.angle + t * (0.65 + a * 0.55) * (p.ring === 0 ? 1 : -1);
           const px = cx + Math.cos(theta) * radius * a + p.driftX * Math.cos(t * p.speed + p.phase) * decoherence;
           const py = cy + Math.sin(theta) * radius * a + p.driftY * Math.sin(t * p.speed * 1.1 + p.phase) * decoherence;
@@ -1083,7 +1517,7 @@
         });
 
         ctx.beginPath(); ctx.arc(cx, cy, 4.5 + a * 3.5 + Math.sin(t * 3.2) * 0.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#E0F2FE'; ctx.shadowColor = a > 0.75 ? '#818CF8' : '#5AC8FA'; ctx.shadowBlur = 12 + a * 14;
+        ctx.fillStyle = '#E0F2FE'; ctx.shadowColor = a >= 0.85 ? '#818CF8' : '#5AC8FA'; ctx.shadowBlur = 12 + a * 14;
         ctx.fill(); ctx.shadowBlur = 0;
 
         if (rippleAlpha > 0.01) {
@@ -1103,16 +1537,6 @@
       function escapeHtml(text) {
         return String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
-      function computeAlignmentStats(blocks) {
-        const active = (blocks || []).filter(b => !b.skipped);
-        if (!active.length) return { pct: 0, done: 0, total: 0 };
-        let doneCount = 0, partial = 0;
-        active.forEach(b => {
-          if (b.completed) { doneCount += 1; partial += 1; }
-          else if (b.steps && b.steps.length) partial += (b.steps.filter(s => s.done).length / b.steps.length) * 0.65;
-        });
-        return { pct: Math.round((partial / active.length) * 100), done: doneCount, total: active.length };
-      }
 
       function renderTopBar() {
         const now = new Date(), realTodayId = now.getDay();
@@ -1125,11 +1549,10 @@
         const pillsEl = document.getElementById('weekPills');
         pillsEl.innerHTML = '';
         DAYS.forEach(day => {
-          const dayBlocks = state.schedules[day.id] || [];
-          const { pct } = computeAlignmentStats(dayBlocks);
+          const evalDay = evaluateCircadianReadiness(day.id);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'day-pill' + (state.selectedDay === day.id ? ' selected' : '') + (day.scalp ? ' scalp-day' : '') + (pct === 100 && dayBlocks.length ? ' day-complete' : '');
+          btn.className = 'day-pill' + (state.selectedDay === day.id ? ' selected' : '') + (day.scalp ? ' scalp-day' : '') + (evalDay.doneBlocks === evalDay.totalBlocks && evalDay.totalBlocks > 0 ? ' day-complete' : '');
           btn.innerHTML = `<span class="day-pill-label">${day.short}</span><span class="day-pill-dot"></span>`;
           btn.addEventListener('click', () => { state.selectedDay = day.id; saveState(); renderAll(); });
           pillsEl.appendChild(btn);
@@ -1139,19 +1562,44 @@
       function renderAlignmentHero() {
         const blocks = sortBlocks(state.schedules[state.selectedDay] || []);
         state.schedules[state.selectedDay] = blocks;
-        const { pct, done, total } = computeAlignmentStats(blocks);
-        targetAlignment = pct / 100;
-        document.getElementById('alignmentPercent').textContent = `${pct}%`;
-        document.getElementById('completionCount').textContent = `${done} of ${total} completed`;
-        document.getElementById('streakPill').textContent = `${state.streak} Day Streak`;
+        const evalData = evaluateCircadianReadiness(state.selectedDay);
+        targetAlignment = evalData.score / 100;
 
-        const realTodayId = new Date().getDay(), todayIso = new Date().toDateString();
-        if (state.selectedDay === realTodayId && pct === 100 && state.lastFullCompletionDate !== todayIso) {
-          if (state.lastFullCompletionDate) state.streak += 1;
-          state.lastFullCompletionDate = todayIso;
+        document.getElementById('alignmentPercent').textContent = String(evalData.score);
+        const tierBadge = document.getElementById('scoreTierBadge');
+        tierBadge.textContent = evalData.tier.label;
+        tierBadge.className = `tier-badge ${evalData.tier.cls}`;
+
+        document.getElementById('completionCount').textContent = `${evalData.doneBlocks} of ${evalData.totalBlocks} blocks`;
+
+        // Horizon tiles
+        document.getElementById('hzAcuteVal').textContent = String(evalData.acuteExecution);
+        document.getElementById('hzAcuteTag').textContent = getScoreTierMeta(evalData.acuteExecution).label;
+        document.getElementById('hzTimingVal').textContent = String(evalData.timingScore);
+        document.getElementById('hzTimingTag').textContent = getScoreTierMeta(evalData.timingScore).label;
+        document.getElementById('hzResilienceVal').textContent = evalData.resilienceTier;
+        document.getElementById('hzResilienceTag').textContent = `${evalData.resilienceAvg} avg`;
+
+        // Persist today's score into rolling history & update streak
+        const realTodayId = new Date().getDay(), todayKey = getLocalDateKey();
+        if (state.selectedDay === realTodayId) {
+          state.dailyScoreHistory[todayKey] = evalData.score;
+          const set = new Set(state.completedDates || []);
+          const allComplete = evalData.doneBlocks === evalData.totalBlocks && evalData.totalBlocks > 0;
+          if (allComplete && !set.has(todayKey)) {
+            set.add(todayKey);
+            state.completedDates = Array.from(set).sort();
+          } else if (!allComplete && set.has(todayKey)) {
+            set.delete(todayKey);
+            state.completedDates = Array.from(set).sort();
+          }
+          state.streak = computeCurrentStreak(state.completedDates);
           saveState();
-          document.getElementById('streakPill').textContent = `${state.streak} Day Streak`;
         }
+
+        const streakEl = document.getElementById('streakPill');
+        streakEl.textContent = `${state.streak} Day Streak`;
+        streakEl.classList.toggle('active-streak', state.streak > 0);
 
         const nextBlock = blocks.find(b => !b.completed && !b.skipped);
         const badge = document.getElementById('upNextBadge'), label = document.getElementById('upNextLabel');
@@ -1168,6 +1616,74 @@
         }
       }
 
+      function renderScoreDrawer() {
+        const evalData = evaluateCircadianReadiness(state.selectedDay);
+        document.getElementById('drawerScoreBig').textContent = String(evalData.score);
+        const dBadge = document.getElementById('drawerTierBadge');
+        dBadge.textContent = evalData.tier.label;
+        dBadge.className = `tier-badge ${evalData.tier.cls}`;
+
+        document.getElementById('drawerResilienceTier').textContent = evalData.resilienceTier;
+        document.getElementById('drawerResilienceAvg').textContent = `14d Avg: ${evalData.resilienceAvg} / 100`;
+
+        const contribEl = document.getElementById('contributorsList');
+        contribEl.innerHTML = '';
+        evalData.contributors.forEach(item => {
+          const meta = getScoreTierMeta(item.score);
+          const row = document.createElement('div');
+          row.className = 'contrib-row';
+          row.innerHTML = `
+            <div class="contrib-top">
+              <div>
+                <div class="contrib-name">${escapeHtml(item.name)}</div>
+                <div class="contrib-sub">${escapeHtml(item.ouraMap)} • ${meta.label}</div>
+              </div>
+              <span class="contrib-val" style="color:${meta.color};">${item.score}</span>
+            </div>
+            <div class="contrib-track"><div class="contrib-fill" style="width:${item.score}%; background:${meta.color};"></div></div>`;
+          contribEl.appendChild(row);
+        });
+
+        const scalpDaysDone = [1, 3, 5].filter(dId => {
+          const ev = (state.schedules[dId] || []).find(b => (b.title || '').toLowerCase().includes('evening'));
+          return ev && ev.completed;
+        }).length;
+
+        const milestones = [
+          {
+            title: 'Optimal Readiness Crown (85+ Today)',
+            unlocked: evalData.score >= 85,
+            status: evalData.score >= 85 ? 'Unlocked' : `${Math.max(0, 85 - evalData.score)} pts away`
+          },
+          {
+            title: 'Mon / Wed / Fri Ketoconazole Scalp Cycle',
+            unlocked: scalpDaysDone === 3,
+            status: scalpDaysDone === 3 ? 'Unlocked' : `${scalpDaysDone} of 3 days`
+          },
+          {
+            title: '7-Day Consecutive Protocol Streak',
+            unlocked: state.streak >= 7,
+            status: state.streak >= 7 ? 'Unlocked' : `${state.streak} of 7 days`
+          },
+          {
+            title: 'Exceptional 14-Day Resilience (92+ Avg)',
+            unlocked: evalData.resilienceAvg >= 92,
+            status: evalData.resilienceAvg >= 92 ? 'Unlocked' : `${evalData.resilienceAvg} / 92 avg`
+          }
+        ];
+
+        const msEl = document.getElementById('milestonesList');
+        msEl.innerHTML = '';
+        milestones.forEach(m => {
+          const row = document.createElement('div');
+          row.className = 'milestone-row';
+          row.innerHTML = `
+            <span style="font-size:13.5px; font-weight:500;">${escapeHtml(m.title)}</span>
+            <span class="milestone-status ${m.unlocked ? 'unlocked' : 'locked'}">${escapeHtml(m.status)}</span>`;
+          msEl.appendChild(row);
+        });
+      }
+
       function renderRoutineList() {
         const listEl = document.getElementById('routineList');
         const blocks = sortBlocks(state.schedules[state.selectedDay] || []);
@@ -1181,10 +1697,19 @@
           const durText = block.isFlex ? 'Flexible Window' : formatDuration(block.startTime, block.endTime);
           const berberinePill = block.isOptionalBerberine
             ? `<button type="button" class="berberine-mode-pill ${block.skipped ? '' : 'active-3x'}" data-toggle-berberine="${block.id}">${block.skipped ? '2x/Day — Skipped' : '3x/Day'}</button>` : '';
-          const timer = activeTimers[block.id];
+
+          let timingBadgeHtml = '';
+          if (block.completed && !block.isFlex && block.completedAtMs && state.selectedDay === new Date().getDay()) {
+            const tf = computeBlockTimingFactor(block, state.selectedDay);
+            timingBadgeHtml = tf >= 1.0
+              ? '<span class="timing-badge">On Window</span>'
+              : '<span class="timing-badge drifted">Window Drift</span>';
+          }
+
+          const timer = (state.activeTimers || {})[block.id];
           const timerHtml = timer ? `
             <div class="inline-timer-bar ${timer.isScalp ? 'scalp-timer' : ''}">
-              <div class="timer-text-stack"><span class="timer-caption">${escapeHtml(timer.label)}</span><span class="timer-readout" data-timer-readout="${block.id}">${formatTimerClock(timer.remainingSec)}</span></div>
+              <div class="timer-text-stack"><span class="timer-caption">${escapeHtml(timer.label)}</span><span class="timer-readout" data-timer-readout="${block.id}">${formatTimerClock(getTimerRemainingSec(timer))}</span></div>
               <div class="timer-actions">
                 <button type="button" class="timer-pill-btn" data-timer-toggle="${block.id}">${timer.paused ? 'Resume' : 'Pause'}</button>
                 <button type="button" class="timer-pill-btn" data-timer-clear="${block.id}">Dismiss</button>
@@ -1202,6 +1727,7 @@
                   <span class="block-duration">${durText}</span>
                   ${block.isFlex ? '<span class="flex-tag">Flexible</span>' : ''}
                   ${berberinePill}
+                  ${timingBadgeHtml}
                 </div>
                 <h2 class="block-title">${escapeHtml(block.title)}</h2>
                 ${steps.length ? `<div class="block-submeta">${doneSteps} of ${steps.length} steps</div>` : ''}
@@ -1233,14 +1759,17 @@
         if (!block) return;
         const nextDone = !block.completed;
         block.completed = nextDone;
+        block.completedAtMs = nextDone ? Date.now() : null;
         if (block.steps) block.steps.forEach(s => { s.done = nextDone; });
         if (nextDone) {
           if (block.skipped) block.skipped = false;
           pulseAlignmentRing();
-          speakPrompt(block.voicePrompt || `${block.title} complete.`, block.assignedClipId || '');
           if (block.berberineTimerTitle && state.autoStartBerberineTimer !== false) {
             startTimer(block.id, block.berberineTimerTitle, 20 * 60, false);
           }
+          const evalAfter = evaluateCircadianReadiness(state.selectedDay);
+          const dynamicPrompt = buildTieredRewardVoicePrompt(block, evalAfter);
+          speakPrompt(dynamicPrompt, block.assignedClipId || '', false, evalAfter.score);
         }
         saveState(); renderAll();
       }
@@ -1254,7 +1783,7 @@
         step.done = !step.done;
         const allDone = block.steps.length > 0 && block.steps.every(s => s.done);
         if (allDone && !block.completed) { toggleBlockComplete(blockId); return; }
-        if (!allDone && block.completed) block.completed = false;
+        if (!allDone && block.completed) { block.completed = false; block.completedAtMs = null; }
         saveState(); renderAll();
       }
 
@@ -1268,7 +1797,7 @@
           const block = (state.schedules[state.selectedDay] || []).find(b => b.id === berbBtn.getAttribute('data-toggle-berberine'));
           if (block) {
             block.skipped = !block.skipped;
-            if (block.skipped && block.completed) block.completed = false;
+            if (block.skipped && block.completed) { block.completed = false; block.completedAtMs = null; }
             saveState(); renderAll();
             showToast(block.skipped ? 'Pre-Breakfast Berberine skipped (2x/Day)' : 'Pre-Breakfast Berberine active (3x/Day)');
           }
@@ -1279,15 +1808,34 @@
         if (scalpBtn) {
           e.stopPropagation();
           startTimer(scalpBtn.getAttribute('data-start-scalp-timer'), 'Scalp Contact Countdown', 5 * 60, true);
-          playGentleHarmonicChime(); showToast('5-minute scalp timer started');
+          playGentleHarmonicChime(false, 88); showToast('5-minute scalp timer started');
           return;
         }
 
         const tToggle = e.target.closest('[data-timer-toggle]')?.getAttribute('data-timer-toggle');
-        if (tToggle && activeTimers[tToggle]) { e.stopPropagation(); activeTimers[tToggle].paused = !activeTimers[tToggle].paused; renderRoutineList(); return; }
+        if (tToggle && state.activeTimers[tToggle]) {
+          e.stopPropagation();
+          const t = state.activeTimers[tToggle];
+          if (t.paused) {
+            t.endTimeMs = Date.now() + (t.remainingMs || 0);
+            t.paused = false;
+          } else {
+            t.remainingMs = Math.max(0, t.endTimeMs - Date.now());
+            t.paused = true;
+          }
+          saveState();
+          renderRoutineList();
+          return;
+        }
 
         const tClear = e.target.closest('[data-timer-clear]')?.getAttribute('data-timer-clear');
-        if (tClear && activeTimers[tClear]) { e.stopPropagation(); delete activeTimers[tClear]; renderRoutineList(); return; }
+        if (tClear && state.activeTimers[tClear]) {
+          e.stopPropagation();
+          delete state.activeTimers[tClear];
+          saveState();
+          renderRoutineList();
+          return;
+        }
 
         const stepRow = e.target.closest('[data-step-toggle]');
         if (stepRow) { e.stopPropagation(); const [bId, sId] = stepRow.getAttribute('data-step-toggle').split('::'); toggleSingleStep(bId, sId); return; }
@@ -1310,10 +1858,14 @@
       backdrop.addEventListener('click', closeSheets);
       document.querySelectorAll('[data-close-sheet]').forEach(el => el.addEventListener('click', closeSheets));
 
+      document.getElementById('openScoreDrawerBtn').addEventListener('click', () => { renderScoreDrawer(); openSheet('scoreDrawerSheet'); });
+      document.getElementById('horizonStrip').addEventListener('click', () => { renderScoreDrawer(); openSheet('scoreDrawerSheet'); });
+
       document.getElementById('openSettingsBtn').addEventListener('click', async () => {
         confirmApplyAll = false; confirmResetToday = false; confirmRestoreDefaults = false;
         populateVoiceDropdown();
         document.getElementById('voicePromptsToggle').checked = Boolean(state.voiceEnabled);
+        document.getElementById('dynamicRewardVoiceToggle').checked = state.dynamicRewardVoice !== false;
         document.getElementById('chimesToggle').checked = state.chimesEnabled !== false;
         document.getElementById('auditionPhraseInput').value = state.auditionPhrase || '';
         document.getElementById('autoTimerToggle').checked = state.autoStartBerberineTimer !== false;
@@ -1331,8 +1883,9 @@
 
       document.getElementById('refreshVoicesBtn').addEventListener('click', () => { populateVoiceDropdown(); showToast('System voices refreshed'); });
       document.getElementById('voicePromptsToggle').addEventListener('change', (e) => { state.voiceEnabled = e.target.checked; saveState(); });
+      document.getElementById('dynamicRewardVoiceToggle').addEventListener('change', (e) => { state.dynamicRewardVoice = e.target.checked; saveState(); });
       document.getElementById('chimesToggle').addEventListener('change', (e) => { state.chimesEnabled = e.target.checked; saveState(); });
-      document.getElementById('playChimeBtn').addEventListener('click', () => playGentleHarmonicChime(true));
+      document.getElementById('playChimeBtn').addEventListener('click', () => playGentleHarmonicChime(true, 92));
       document.getElementById('voiceSelect').addEventListener('change', (e) => {
         state.voiceURI = e.target.value; saveState();
         const telVoice = document.getElementById('telVoice');
@@ -1340,14 +1893,14 @@
       });
       document.getElementById('auditionPhraseInput').addEventListener('input', (e) => { state.auditionPhrase = e.target.value; saveState(); });
       document.getElementById('previewVoiceBtn').addEventListener('click', () => {
-        speakPrompt(document.getElementById('auditionPhraseInput').value || 'Fasted Thiotacid protocol complete.', '', true);
+        speakPrompt(document.getElementById('auditionPhraseInput').value || 'Fasted Thiotacid protocol complete.', '', true, 92);
       });
 
       document.getElementById('globalBerberine3xToggle').addEventListener('change', (e) => {
         const active3x = e.target.checked;
         DAYS.forEach(d => {
           (state.schedules[d.id] || []).forEach(b => {
-            if (b.isOptionalBerberine) { b.skipped = !active3x; if (!active3x) b.completed = false; }
+            if (b.isOptionalBerberine) { b.skipped = !active3x; if (!active3x) { b.completed = false; b.completedAtMs = null; } }
           });
         });
         saveState(); renderAll();
@@ -1364,7 +1917,7 @@
         DAYS.forEach(d => {
           if (d.id === state.selectedDay) return;
           state.schedules[d.id] = source.map((b, idx) => ({
-            ...JSON.parse(JSON.stringify(b)), id: `blk_${d.id}_${Date.now()}_${idx}`, completed: false,
+            ...JSON.parse(JSON.stringify(b)), id: `blk_${d.id}_${Date.now()}_${idx}`, completed: false, completedAtMs: null,
             steps: (b.steps || []).map((s, sIdx) => ({ ...s, id: `st_${d.id}_${Date.now()}_${idx}_${sIdx}`, done: false }))
           }));
         });
@@ -1375,8 +1928,9 @@
         const label = document.getElementById('resetTodayLabel');
         if (!confirmResetToday) { confirmResetToday = true; label.textContent = 'Tap Again to Confirm Reset'; return; }
         confirmResetToday = false;
-        (state.schedules[state.selectedDay] || []).forEach(b => { b.completed = false; if (b.steps) b.steps.forEach(s => { s.done = false; }); });
-        activeTimers = {}; saveState(); closeSheets(); renderAll(); showToast("Today's progress reset");
+        (state.schedules[state.selectedDay] || []).forEach(b => { b.completed = false; b.completedAtMs = null; if (b.steps) b.steps.forEach(s => { s.done = false; }); });
+        state.activeTimers = {};
+        saveState(); closeSheets(); renderAll(); showToast("Today's progress reset");
       });
 
       document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
@@ -1384,7 +1938,8 @@
         if (!confirmRestoreDefaults) { confirmRestoreDefaults = true; label.textContent = 'Tap Again to Restore Factory Protocol'; return; }
         confirmRestoreDefaults = false;
         DAYS.forEach(d => { state.schedules[d.id] = buildDefaultDayBlocks(d.id); });
-        activeTimers = {}; saveState(); closeSheets(); renderAll(); showToast('Factory 10-block protocol restored');
+        state.activeTimers = {};
+        saveState(); closeSheets(); renderAll(); showToast('Factory 10-block protocol restored');
       });
 
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
@@ -1405,6 +1960,7 @@
             const imported = JSON.parse(String(reader.result || ''));
             if (!imported || !imported.schedules) throw new Error('Invalid');
             state = { ...createInitialState(), ...imported };
+            state.streak = computeCurrentStreak(state.completedDates);
             saveState(); closeSheets(); renderAll(); showToast('JSON backup restored');
           } catch (err) { showToast('Invalid JSON backup file'); }
         };
@@ -1427,7 +1983,7 @@
           const row = document.createElement('div');
           row.className = 'step-edit-row';
           row.innerHTML = `<input type="text" class="ios-field" placeholder="Supplement, product, or step..." value="${escapeHtml(step.text)}" data-step-input="${idx}" />
-            <button type="button" class="step-remove-btn" data-step-remove="${idx}" aria-label="Remove step">✕</button>`;
+            <button type="button" class="step-remove-btn" data-step-remove="${idx}" aria-label="Remove step">Remove</button>`;
           container.appendChild(row);
         });
       }
@@ -1502,7 +2058,7 @@
           if (idx !== -1) blocks[idx] = { ...blocks[idx], title, startTime, endTime, isFlex, rationale, voicePrompt, assignedClipId, steps: cleanSteps };
           showToast('Block updated');
         } else {
-          blocks.push({ id: `blk_${Date.now()}`, title, startTime, endTime, isFlex, isOptionalBerberine: false, skipped: false, completed: false, expanded: true, rationale, voicePrompt, assignedClipId, steps: cleanSteps });
+          blocks.push({ id: `blk_${Date.now()}`, title, startTime, endTime, isFlex, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: true, rationale, voicePrompt, assignedClipId, steps: cleanSteps });
           showToast('New block added');
         }
         state.schedules[state.selectedDay] = sortBlocks(blocks);
@@ -1514,7 +2070,7 @@
         const delBtn = document.getElementById('deleteBlockBtn');
         if (!confirmDeleteBlock) { confirmDeleteBlock = true; delBtn.textContent = 'Confirm Delete'; return; }
         state.schedules[state.selectedDay] = (state.schedules[state.selectedDay] || []).filter(b => b.id !== editingBlockId);
-        delete activeTimers[editingBlockId];
+        delete state.activeTimers[editingBlockId];
         saveState(); closeSheets(); renderAll(); showToast('Block removed');
       });
 
