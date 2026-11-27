@@ -101,6 +101,7 @@
       display: flex; flex-direction: column; gap: 16px;
     }
 
+    /* Calm Apple-Native Hero Card */
     .alignment-card {
       border-radius: 24px; background: var(--bg-surface);
       backdrop-filter: blur(24px) saturate(180%);
@@ -109,51 +110,36 @@
     }
     .score-hero-tap {
       width: 100%; border: none; background: transparent; color: inherit;
-      text-align: left; padding: 16px 18px 4px; cursor: pointer; display: block;
+      text-align: left; padding: 18px 20px 6px; cursor: pointer; display: block;
+      transition: opacity 0.18s ease;
     }
+    .score-hero-tap:active { opacity: 0.78; }
     .alignment-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .alignment-title-group { display: flex; flex-direction: column; gap: 4px; }
-    .score-eyebrow-row { display: flex; align-items: center; gap: 8px; }
-    .alignment-eyebrow { font-size: 13px; font-weight: 600; color: var(--label-secondary); }
-    .tier-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2.5px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.02em; text-transform: uppercase;
-      border: 0.5px solid rgba(90, 200, 250, 0.35);
-      background: rgba(90, 200, 250, 0.14); color: var(--accent-cyan);
+    .alignment-title-group { display: flex; flex-direction: column; gap: 5px; }
+    .alignment-eyebrow { font-size: 13px; font-weight: 600; color: var(--label-secondary); letter-spacing: -0.01em; }
+    .score-number-row { display: flex; align-items: baseline; gap: 10px; }
+    .alignment-percent { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .rhythm-state-label {
+      font-size: 17px; font-weight: 600; letter-spacing: -0.015em;
+      transition: color 0.25s ease;
     }
-    .tier-badge.tier-optimal { border-color: rgba(90, 200, 250, 0.48); background: rgba(90, 200, 250, 0.18); color: var(--accent-cyan); }
-    .tier-badge.tier-good { border-color: rgba(48, 209, 88, 0.4); background: rgba(48, 209, 88, 0.14); color: var(--accent-green); }
-    .tier-badge.tier-fair { border-color: rgba(255, 214, 10, 0.4); background: rgba(255, 214, 10, 0.14); color: var(--accent-amber); }
-    .tier-badge.tier-attention { border-color: rgba(255, 69, 58, 0.38); background: rgba(255, 69, 58, 0.12); color: var(--accent-red); }
-    .score-number-row { display: flex; align-items: baseline; gap: 6px; }
-    .alignment-percent { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.02; }
-    .score-denom { font-size: 15px; font-weight: 600; color: var(--label-tertiary); font-variant-numeric: tabular-nums; }
-    .alignment-meta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-    .streak-pill {
-      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
-      border-radius: 999px; background: rgba(255,255,255,0.07);
-      border: 0.5px solid var(--hairline); font-size: 12px; font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-    .streak-pill.active-streak { border-color: rgba(48, 209, 88, 0.35); background: rgba(48, 209, 88, 0.12); color: var(--accent-green); }
-    .completion-count { font-size: 12.5px; font-weight: 500; color: var(--label-secondary); font-variant-numeric: tabular-nums; }
-    .visualizer-wrap { position: relative; width: 100%; height: 146px; }
-    #alignmentCanvas { display: block; width: 100%; height: 146px; }
+    .rhythm-state-label.state-peak { color: var(--accent-cyan); }
+    .rhythm-state-label.state-insync { color: var(--accent-green); }
+    .rhythm-state-label.state-building { color: var(--label-secondary); }
+    .rhythm-state-label.state-starting { color: var(--label-tertiary); }
 
-    .horizon-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      padding: 0 16px 14px;
+    .alignment-meta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px;
+      border-radius: 999px; background: rgba(255,255,255,0.06);
+      border: 0.5px solid var(--hairline); font-size: 12px; font-weight: 600;
+      color: var(--label-secondary); font-variant-numeric: tabular-nums;
     }
-    .horizon-tile {
-      padding: 9px 10px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04); border: 0.5px solid var(--hairline);
-      display: flex; flex-direction: column; gap: 3px; cursor: pointer;
-    }
-    .horizon-k { font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; color: var(--label-tertiary); text-transform: uppercase; }
-    .horizon-v-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
-    .horizon-v { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--label-primary); }
-    .horizon-tag { font-size: 11px; font-weight: 600; color: var(--accent-cyan); }
+    .streak-pill.active-streak { border-color: rgba(90, 200, 250, 0.32); background: rgba(90, 200, 250, 0.12); color: var(--accent-cyan); }
+    .completion-count { font-size: 12px; font-weight: 500; color: var(--label-tertiary); font-variant-numeric: tabular-nums; }
+
+    .visualizer-wrap { position: relative; width: 100%; height: 158px; }
+    #alignmentCanvas { display: block; width: 100%; height: 158px; }
 
     .up-next-footer {
       padding: 12px 16px; border-top: 0.5px solid var(--hairline);
@@ -205,8 +191,6 @@
     .block-time { font-size: 13px; font-weight: 600; color: var(--accent-cyan); font-variant-numeric: tabular-nums; }
     .block-duration { font-size: 12.5px; font-weight: 500; color: var(--label-tertiary); font-variant-numeric: tabular-nums; }
     .flex-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(129, 140, 248, 0.16); color: var(--accent-indigo); }
-    .timing-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(48, 209, 88, 0.14); color: var(--accent-green); }
-    .timing-badge.drifted { background: rgba(255, 214, 10, 0.14); color: var(--accent-amber); }
     .berberine-mode-pill {
       min-height: 28px; padding: 3px 10px; border-radius: 999px;
       border: 0.5px solid var(--hairline-strong); background: rgba(255,255,255,0.08);
@@ -337,7 +321,7 @@
     .step-remove-btn {
       width: 44px; height: 44px; border-radius: 12px;
       border: 0.5px solid rgba(255, 69, 58, 0.32); background: rgba(255, 69, 58, 0.12);
-      color: var(--accent-red); font-size: 16px; font-weight: 600; flex-shrink: 0; cursor: pointer;
+      color: var(--accent-red); font-size: 13px; font-weight: 600; flex-shrink: 0; cursor: pointer; padding: 0 10px;
     }
     .sheet-footer-actions { padding: 12px 18px 0; display: flex; gap: 10px; }
     .primary-sheet-btn {
@@ -354,27 +338,27 @@
     .telemetry-k { color: var(--label-tertiary); font-size: 11px; }
     .telemetry-v { color: var(--accent-cyan); font-weight: 600; }
 
-    /* Oura Readiness Contributor Drawer */
-    .drawer-hero-summary {
-      padding: 16px; border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04); border: 0.5px solid var(--hairline);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    /* Calm Apple Health-Style Rhythm Sheet */
+    .rhythm-summary-block {
+      padding: 4px 2px 2px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .drawer-score-big { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
-    .drawer-resilience-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .contrib-row { padding: 12px 14px; border-bottom: 0.5px solid var(--hairline); display: flex; flex-direction: column; gap: 6px; }
-    .contrib-row:last-child { border-bottom: none; }
-    .contrib-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .contrib-name { font-size: 14px; font-weight: 600; }
-    .contrib-sub { font-size: 11.5px; color: var(--label-tertiary); }
-    .contrib-val { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .contrib-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .contrib-fill { height: 100%; border-radius: 999px; transition: width 0.35s var(--spring); }
-    .milestone-row { min-height: 46px; padding: 10px 14px; border-bottom: 0.5px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .milestone-row:last-child { border-bottom: none; }
-    .milestone-status { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
-    .milestone-status.unlocked { background: rgba(48, 209, 88, 0.16); color: var(--accent-green); }
-    .milestone-status.locked { background: rgba(255, 255, 255, 0.07); color: var(--label-secondary); }
+    .rhythm-summary-top {
+      display: flex; align-items: baseline; gap: 12px;
+    }
+    .rhythm-score-large {
+      font-size: 46px; font-weight: 700; letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums; line-height: 1;
+    }
+    .rhythm-summary-copy {
+      font-size: 14px; line-height: 1.45; color: var(--label-secondary); margin: 0;
+    }
+    .window-status-tag {
+      font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+    }
+    .window-status-tag.st-optimal { color: var(--accent-cyan); }
+    .window-status-tag.st-ontrack { color: var(--accent-green); }
+    .window-status-tag.st-open { color: var(--label-tertiary); }
 
     .toast-pill {
       position: fixed; top: calc(var(--safe-top) + 10px); left: 50%;
@@ -414,42 +398,24 @@
   </header>
 
   <main class="main-container">
-    <section class="alignment-card" aria-label="Circadian Score">
-      <button id="openScoreDrawerBtn" type="button" class="score-hero-tap" aria-label="Inspect Circadian Readiness Breakdown">
+    <section class="alignment-card" aria-label="Circadian Rhythm">
+      <button id="openRhythmSheetBtn" type="button" class="score-hero-tap" aria-label="View Rhythm Summary">
         <div class="alignment-header">
           <div class="alignment-title-group">
-            <div class="score-eyebrow-row">
-              <span class="alignment-eyebrow">Circadian Score</span>
-              <span id="scoreTierBadge" class="tier-badge tier-attention">Pay Attention</span>
-            </div>
+            <span class="alignment-eyebrow">Circadian Rhythm</span>
             <div class="score-number-row">
               <div id="alignmentPercent" class="alignment-percent">0</div>
-              <span class="score-denom">/ 100</span>
+              <span id="rhythmStateLabel" class="rhythm-state-label state-starting">Starting</span>
             </div>
           </div>
           <div class="alignment-meta-right">
             <div id="streakPill" class="streak-pill">0 Day Streak</div>
-            <div id="completionCount" class="completion-count">0 of 9 blocks</div>
+            <div id="completionCount" class="completion-count">0 of 9 completed</div>
           </div>
         </div>
       </button>
 
       <div class="visualizer-wrap"><canvas id="alignmentCanvas"></canvas></div>
-
-      <div id="horizonStrip" class="horizon-strip">
-        <div class="horizon-tile">
-          <span class="horizon-k">Execution</span>
-          <div class="horizon-v-row"><span id="hzAcuteVal" class="horizon-v">0</span><span id="hzAcuteTag" class="horizon-tag">Base</span></div>
-        </div>
-        <div class="horizon-tile">
-          <span class="horizon-k">Timing</span>
-          <div class="horizon-v-row"><span id="hzTimingVal" class="horizon-v">100</span><span id="hzTimingTag" class="horizon-tag">Optimal</span></div>
-        </div>
-        <div class="horizon-tile">
-          <span class="horizon-k">14D Resilience</span>
-          <div class="horizon-v-row"><span id="hzResilienceVal" class="horizon-v">Solid</span><span id="hzResilienceTag" class="horizon-tag">14d</span></div>
-        </div>
-      </div>
 
       <div class="up-next-footer">
         <button id="upNextFocusBtn" type="button" class="up-next-pill">
@@ -466,40 +432,30 @@
 
   <div id="sheetBackdrop" class="sheet-backdrop"></div>
 
-  <!-- READINESS & 9-CONTRIBUTOR SCORE DRAWER -->
-  <aside id="scoreDrawerSheet" class="bottom-sheet" aria-hidden="true">
+  <!-- CALM APPLE-STYLE RHYTHM SHEET (PROGRESSIVE DISCLOSURE) -->
+  <aside id="rhythmSheet" class="bottom-sheet" aria-hidden="true">
     <div class="grabber-area" data-close-sheet><div class="grabber-bar"></div></div>
     <div class="sheet-header">
-      <h2 class="sheet-title">Circadian Readiness</h2>
+      <h2 class="sheet-title">Rhythm</h2>
       <button type="button" class="sheet-close-btn" data-close-sheet>Done</button>
     </div>
     <div class="sheet-body">
-      <div class="drawer-hero-summary">
-        <div>
-          <div style="font-size:12px; font-weight:600; color:var(--label-secondary); margin-bottom:4px;">COMPOSITE READINESS</div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span id="drawerScoreBig" class="drawer-score-big">0</span>
-            <span id="drawerTierBadge" class="tier-badge tier-attention">Pay Attention</span>
-          </div>
+      <div class="rhythm-summary-block">
+        <div class="rhythm-summary-top">
+          <span id="sheetScoreBig" class="rhythm-score-large">0</span>
+          <span id="sheetStateLabel" class="rhythm-state-label state-starting">Starting</span>
         </div>
-        <div class="drawer-resilience-col">
-          <span style="font-size:11.5px; font-weight:600; color:var(--label-tertiary);">14-DAY RESILIENCE</span>
-          <span id="drawerResilienceTier" style="font-size:16px; font-weight:700; color:var(--accent-cyan);">Solid</span>
-          <span id="drawerResilienceAvg" style="font-size:12px; color:var(--label-secondary);">14d Avg: 0 / 100</span>
-        </div>
+        <p id="sheetSummaryCopy" class="rhythm-summary-copy">Your daily biological windows update naturally as you move through your schedule.</p>
       </div>
 
       <div class="ios-group">
-        <div class="ios-group-header">
-          <span>9 Oura-Mapped Contributors</span>
-          <span style="color:var(--accent-cyan);">Weighted 100%</span>
-        </div>
-        <div id="contributorsList" class="ios-grouped-list"></div>
+        <div class="ios-group-header">Today's Windows</div>
+        <div id="windowsList" class="ios-grouped-list"></div>
       </div>
 
       <div class="ios-group">
-        <div class="ios-group-header">Protocol Reward Milestones</div>
-        <div id="milestonesList" class="ios-grouped-list"></div>
+        <div class="ios-group-header">Consistency</div>
+        <div id="consistencyList" class="ios-grouped-list"></div>
       </div>
     </div>
   </aside>
@@ -524,7 +480,7 @@
             <label class="ios-switch"><input id="voicePromptsToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
           </div>
           <div class="ios-row">
-            <span class="ios-row-label">Dynamic Score Tier Prompts</span>
+            <span class="ios-row-label">Rhythm-Aware Voice Coaching</span>
             <label class="ios-switch"><input id="dynamicRewardVoiceToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
           </div>
           <div class="ios-row">
@@ -546,7 +502,7 @@
             </div>
           </div>
         </div>
-        <div class="ios-note">Locked to <strong>Samantha (en-US)</strong> by default with cold-start polling and tiered reward coaching across Optimal, Good, Fair, and Pay Attention bands.</div>
+        <div class="ios-note">Locked to <strong>Samantha (en-US)</strong> by default with cold-start polling so iOS Safari never slips to a regional voice.</div>
       </div>
 
       <div class="ios-group">
@@ -602,7 +558,7 @@
             <div class="telemetry-cell"><span class="telemetry-k">ACTIVE VOICE</span><span id="telVoice" class="telemetry-v">Samantha (en-US)</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">STORAGE ENGINE</span><span id="telStorage" class="telemetry-v">localStorage</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">LAUNCH MODE</span><span id="telMode" class="telemetry-v">Web App</span></div>
-            <div class="telemetry-cell"><span class="telemetry-k">ENGINE</span><span class="telemetry-v">Oura 9-Pillar v2</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v3.0 Standalone</span></div>
           </div>
         </div>
       </div>
@@ -812,7 +768,7 @@
           dynamicRewardVoice: true,
           chimesEnabled: true,
           voiceURI: 'auto_samantha',
-          auditionPhrase: 'Fasted Thiotacid locked in on schedule. Sixty-minute clearance window active—your circadian score is pacing Optimal at ninety-two.',
+          auditionPhrase: 'Evening scalp and retinoid protocol complete. Everything is aligned—you have reached Peak rhythm at ninety-one.',
           autoStartBerberineTimer: true,
           streak: 0,
           completedDates: [],
@@ -908,21 +864,42 @@
       function sortBlocks(blocks) { return [...blocks].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime)); }
 
       /* =====================================================================
-         OURA-ARCHITECTED 9-CONTRIBUTOR READINESS & 14-DAY RESILIENCE ENGINE
+         INVISIBLE 9-FACTOR RHYTHM ENGINE (APPLE HIG PROGRESSIVE DISCLOSURE)
          ===================================================================== */
-      function getScoreTierMeta(score) {
-        if (score >= 85) return { label: 'Optimal', cls: 'tier-optimal', color: '#5AC8FA' };
-        if (score >= 70) return { label: 'Good', cls: 'tier-good', color: '#30D158' };
-        if (score >= 60) return { label: 'Fair', cls: 'tier-fair', color: '#FFD60A' };
-        return { label: 'Pay Attention', cls: 'tier-attention', color: '#FF453A' };
+      function getCalmRhythmState(score) {
+        if (score >= 85) {
+          return {
+            label: 'Peak',
+            cls: 'state-peak',
+            summary: 'Your timing windows and core protocol anchors are closely aligned.'
+          };
+        }
+        if (score >= 70) {
+          return {
+            label: 'In Sync',
+            cls: 'state-insync',
+            summary: 'Steady physiological rhythm across your active windows today.'
+          };
+        }
+        if (score >= 50) {
+          return {
+            label: 'Building',
+            cls: 'state-building',
+            summary: 'Core morning and midday anchors are underway; evening windows remain open.'
+          };
+        }
+        return {
+          label: 'Starting',
+          cls: 'state-starting',
+          summary: 'Your daily rhythm builds smoothly as each biological window closes.'
+        };
       }
 
-      function getResilienceTier(avg14) {
-        if (avg14 >= 92) return 'Exceptional';
-        if (avg14 >= 85) return 'Strong';
-        if (avg14 >= 75) return 'Solid';
-        if (avg14 >= 65) return 'Adequate';
-        return 'Limited';
+      function getConsistencyDescriptor(avg14) {
+        if (avg14 >= 90) return 'Exceptional';
+        if (avg14 >= 80) return 'Strong';
+        if (avg14 >= 65) return 'Steady';
+        return 'Emerging';
       }
 
       function computeBlockTimingFactor(block, dayId) {
@@ -957,7 +934,14 @@
         return (done / steps.length) * 0.65;
       }
 
-      function evaluateCircadianReadiness(dayId) {
+      function formatWindowDescriptor(val, hasAnyProgress) {
+        if (!hasAnyProgress) return { text: 'Open', cls: 'st-open' };
+        if (val >= 85) return { text: 'Optimal', cls: 'st-optimal' };
+        if (val >= 50) return { text: 'On Track', cls: 'st-ontrack' };
+        return { text: 'Open', cls: 'st-open' };
+      }
+
+      function evaluateCircadianRhythm(dayId) {
         const blocks = sortBlocks(state.schedules[dayId] || []);
         const active = blocks.filter(b => !b.skipped);
         const doneBlocks = active.filter(b => b.completed).length;
@@ -975,143 +959,124 @@
         const eveningBlk = findByTitle('evening');
         const sleepBlk = findByTitle('sleep');
 
-        // Rolling 14-day & 30-day history averages
         const historyEntries = Object.entries(state.dailyScoreHistory || {}).sort((a, b) => a[0].localeCompare(b[0]));
         const last14 = historyEntries.slice(-14).map(e => e[1]);
-        const last30 = historyEntries.slice(-30).map(e => e[1]);
 
-        // Contributor 1: Recovery Index — Fasted ALA Clearance (14%)
+        // Underlying 9 weighted factors (hidden from UI)
         const wakeRatio = getBlockCompletionRatio(wakeBlk);
         const wakeTiming = wakeBlk?.completed ? computeBlockTimingFactor(wakeBlk, dayId) : 1.0;
-        const c1 = Math.round(wakeRatio * 100 * (0.75 + 0.25 * wakeTiming));
+        const f1 = Math.round(wakeRatio * 100 * (0.75 + 0.25 * wakeTiming));
 
-        // Contributor 2: Resting Heart Rate — Pre-Sleep Digestion Gap (12%)
         const dinRatio = getBlockCompletionRatio(dinnerBlk);
         const dinTiming = dinnerBlk?.completed ? computeBlockTimingFactor(dinnerBlk, dayId) : 1.0;
-        const c2 = Math.round(dinRatio * 100 * (0.70 + 0.30 * dinTiming));
+        const f2 = Math.round(dinRatio * 100 * (0.70 + 0.30 * dinTiming));
 
-        // Contributor 3: Sleep — Overnight Recovery Block 22:00-06:00 (14%)
         const sleepRatio = getBlockCompletionRatio(sleepBlk);
         const sleepTiming = sleepBlk?.completed ? computeBlockTimingFactor(sleepBlk, dayId) : 1.0;
-        const c3 = Math.round(sleepRatio * 100 * (0.75 + 0.25 * sleepTiming));
+        const f3 = Math.round(sleepRatio * 100 * (0.75 + 0.25 * sleepTiming));
 
-        // Contributor 4: Sleep Balance — 14-Day Cumulative Recovery (10%)
         const todayRecoveryPair = Math.round(((sleepRatio + getBlockCompletionRatio(eveningBlk)) / 2) * 100);
         const hist14Avg = last14.length ? (last14.reduce((a, b) => a + b, 0) / last14.length) : todayRecoveryPair;
-        const c4 = Math.round(last14.length ? (todayRecoveryPair * 0.45 + hist14Avg * 0.55) : todayRecoveryPair);
+        const f4 = Math.round(last14.length ? (todayRecoveryPair * 0.45 + hist14Avg * 0.55) : todayRecoveryPair);
 
-        // Contributor 5: Sleep Regularity — Anchor Timing Consistency (12%)
         const anchorBlocks = [wakeBlk, bfBlk, dinnerBlk, sleepBlk].filter(Boolean);
         const completedAnchors = anchorBlocks.filter(b => b.completed);
-        let timingScore = 100;
+        let f5 = 0;
         if (completedAnchors.length > 0) {
           const avgFactor = completedAnchors.reduce((acc, b) => acc + computeBlockTimingFactor(b, dayId), 0) / completedAnchors.length;
-          timingScore = Math.round(avgFactor * 100);
+          f5 = Math.round(avgFactor * 100);
         }
-        const c5 = completedAnchors.length ? timingScore : 0;
 
-        // Contributor 6: HRV Balance — AMPK & Berberine Priming (12%)
         const activeBerbs = [preBfBlk, preLunchBlk, preDinBlk].filter(b => b && !b.skipped);
         const berbAvg = activeBerbs.length
           ? activeBerbs.reduce((acc, b) => acc + getBlockCompletionRatio(b), 0) / activeBerbs.length
           : 0;
         const earlyMealPenalty = [preBfBlk, preLunchBlk, preDinBlk].some(b => b && (state.activeTimers || {})[b.id]) ? 0.85 : 1.0;
-        const c6 = Math.round(berbAvg * 100 * earlyMealPenalty);
+        const f6 = Math.round(berbAvg * 100 * earlyMealPenalty);
 
-        // Contributor 7: Body Temperature — Topical & Scalp Barrier Cadence (12%)
         const amSkinSteps = (wakeBlk?.steps || []).slice(1);
         const amSkinRatio = amSkinSteps.length ? (amSkinSteps.filter(s => s.done).length / amSkinSteps.length) : wakeRatio;
         const pmSkinRatio = getBlockCompletionRatio(eveningBlk);
-        const c7 = Math.round(((amSkinRatio * 0.4) + (pmSkinRatio * 0.6)) * 100);
+        const f7 = Math.round(((amSkinRatio * 0.4) + (pmSkinRatio * 0.6)) * 100);
 
-        // Contributor 8: Previous Day Activity — Fat-Soluble Stack & Sweat Clearance (7%)
         const lunchRatio = getBlockCompletionRatio(lunchBlk);
         const rinseRatio = getBlockCompletionRatio(postWkBlk);
-        const c8 = Math.round(((lunchRatio * 0.6) + (rinseRatio * 0.4)) * 100);
+        const f8 = Math.round(((lunchRatio * 0.6) + (rinseRatio * 0.4)) * 100);
 
-        // Contributor 9: Activity Balance — 7-Day Protocol Load & Rhythm (7%)
         const weekScores = DAYS.map(d => {
           const blks = (state.schedules[d.id] || []).filter(b => !b.skipped);
           if (!blks.length) return 0;
           return blks.reduce((s, b) => s + getBlockCompletionRatio(b), 0) / blks.length;
         });
         const activeWeekDays = weekScores.filter(v => v > 0);
-        const weekAvgPct = activeWeekDays.length ? Math.round((activeWeekDays.reduce((a, b) => a + b, 0) / activeWeekDays.length) * 100) : 0;
-        const c9 = weekAvgPct;
+        const f9 = activeWeekDays.length ? Math.round((activeWeekDays.reduce((a, b) => a + b, 0) / activeWeekDays.length) * 100) : 0;
 
-        const contributors = [
-          { id: 'c1', name: 'Fasted ALA Clearance', ouraMap: 'Recovery Index • 14%', weight: 0.14, score: c1 },
-          { id: 'c2', name: 'Pre-Sleep Digestion Gap', ouraMap: 'Resting Heart Rate • 12%', weight: 0.12, score: c2 },
-          { id: 'c3', name: 'Overnight Sleep Block', ouraMap: 'Sleep • 14%', weight: 0.14, score: c3 },
-          { id: 'c4', name: '14-Day Recovery Balance', ouraMap: 'Sleep Balance • 10%', weight: 0.10, score: c4 },
-          { id: 'c5', name: 'Anchor Timing Regularity', ouraMap: 'Sleep Regularity • 12%', weight: 0.12, score: c5 },
-          { id: 'c6', name: 'AMPK & Berberine Priming', ouraMap: 'HRV Balance • 12%', weight: 0.12, score: c6 },
-          { id: 'c7', name: 'Topical & Scalp Cadence', ouraMap: 'Body Temperature • 12%', weight: 0.12, score: c7 },
-          { id: 'c8', name: 'Fat-Soluble & Sweat Rinse', ouraMap: 'Previous Day Activity • 7%', weight: 0.07, score: c8 },
-          { id: 'c9', name: '7-Day Protocol Rhythm', ouraMap: 'Activity Balance • 7%', weight: 0.07, score: c9 }
-        ];
-
-        const composite = Math.min(100, Math.max(0, Math.round(
-          contributors.reduce((sum, item) => sum + item.score * item.weight, 0)
+        const weightedComposite = Math.min(100, Math.max(0, Math.round(
+          f1 * 0.14 + f2 * 0.12 + f3 * 0.14 + f4 * 0.10 + f5 * 0.12 + f6 * 0.12 + f7 * 0.12 + f8 * 0.07 + f9 * 0.07
         )));
 
-        // Acute execution sub-score (weighted today completion)
-        const acuteExecution = totalBlocks
-          ? Math.round((active.reduce((sum, b) => sum + getBlockCompletionRatio(b), 0) / totalBlocks) * 100)
-          : 0;
-
-        // 14-day Resilience average incorporating today's live score
-        const combined14 = last14.length ? [...last14.slice(-13), composite] : [composite];
-        const resilienceAvg = Math.round(combined14.reduce((a, b) => a + b, 0) / combined14.length);
-        const resilienceTier = getResilienceTier(resilienceAvg);
-
-        // Custom-added blocks bonus blend if user added extra blocks beyond factory 10
         const extraBlocks = active.filter(b => !/^blk_\d+_([1-9]|10)$/.test(b.id));
-        let finalScore = composite;
+        let score = weightedComposite;
         if (extraBlocks.length > 0) {
           const extraAvg = Math.round((extraBlocks.reduce((s, b) => s + getBlockCompletionRatio(b), 0) / extraBlocks.length) * 100);
-          finalScore = Math.round(composite * 0.88 + extraAvg * 0.12);
+          score = Math.round(weightedComposite * 0.88 + extraAvg * 0.12);
         }
 
+        const combined14 = last14.length ? [...last14.slice(-13), score] : [score];
+        const avg14 = Math.round(combined14.reduce((a, b) => a + b, 0) / combined14.length);
+
+        // Four calm human-readable domain summaries for the Rhythm sheet
+        const fastedVal = Math.round((f1 * 0.7 + getBlockCompletionRatio(bfBlk) * 100 * 0.3));
+        const fastedStarted = wakeRatio > 0 || getBlockCompletionRatio(bfBlk) > 0;
+
+        const glucoseVal = Math.round((f6 * 0.65 + lunchRatio * 100 * 0.35));
+        const glucoseStarted = berbAvg > 0 || lunchRatio > 0;
+
+        const topicalVal = Math.round((f7 * 0.75 + rinseRatio * 100 * 0.25));
+        const topicalStarted = amSkinRatio > 0 || pmSkinRatio > 0 || rinseRatio > 0;
+
+        const recoveryVal = Math.round((f2 * 0.45 + f3 * 0.55));
+        const recoveryStarted = dinRatio > 0 || sleepRatio > 0;
+
         return {
-          score: finalScore,
-          tier: getScoreTierMeta(finalScore),
-          acuteExecution,
-          timingScore: completedAnchors.length ? timingScore : 100,
-          resilienceAvg,
-          resilienceTier,
+          score,
+          rhythmState: getCalmRhythmState(score),
+          consistencyLabel: getConsistencyDescriptor(avg14),
           doneBlocks,
           totalBlocks,
-          contributors,
-          last30Count: last30.length
+          windows: [
+            { name: 'Fasted Clearance', status: formatWindowDescriptor(fastedVal, fastedStarted) },
+            { name: 'Glucose & AMPK Priming', status: formatWindowDescriptor(glucoseVal, glucoseStarted) },
+            { name: 'Topical & Scalp Cadence', status: formatWindowDescriptor(topicalVal, topicalStarted) },
+            { name: 'Digestion & Sleep Recovery', status: formatWindowDescriptor(recoveryVal, recoveryStarted) }
+          ]
         };
       }
 
-      /* Tiered Reward & Voice Prompt Generator (Samantha en-US, Zero Emojis) */
-      function buildTieredRewardVoicePrompt(block, evalData) {
+      /* Calm, Natural Samantha (en-US) Reward Voice Coaching (Zero Emojis, Zero Jargon) */
+      function buildCalmVoiceCoaching(block, evalData) {
         const basePrompt = block.voicePrompt || `${block.title} complete.`;
         if (state.dynamicRewardVoice === false) return basePrompt;
 
         const score = evalData.score;
         const timingFactor = computeBlockTimingFactor(block, state.selectedDay);
-        const timingNote = timingFactor < 1.0
-          ? 'Timing drifted slightly outside the optimal window, trimming a few precision points.'
+        const driftClause = timingFactor < 1.0
+          ? 'Logged slightly outside the scheduled window, though your rhythm remains steady.'
           : '';
 
         if (evalData.doneBlocks === evalData.totalBlocks && evalData.totalBlocks > 0) {
-          return `${basePrompt} Full protocol alignment achieved. Circadian score is ${score} out of one hundred, ${evalData.tier.label} tier, with fourteen-day resilience rated ${evalData.resilienceTier}.`;
+          return `${basePrompt} Full alignment complete. Your circadian rhythm is at ${score}, ${evalData.rhythmState.label}.`;
         }
-
         if (score >= 85) {
-          return `${basePrompt} Optimal tier unlocked. Your circadian readiness score is pacing at ${score} out of one hundred.`;
+          return `${basePrompt} Everything is aligned—you have reached Peak rhythm at ${score}.`;
         }
         if (score >= 70) {
-          return `${basePrompt} ${timingNote} Good tier active at ${score} out of one hundred—stay on schedule to push into Optimal.`.replace(/\s+/g, ' ');
+          return `${basePrompt} ${driftClause} You are in sync at ${score}.`.replace(/\s+/g, ' ');
         }
-        if (score >= 60) {
-          return `${basePrompt} ${timingNote} Score is holding in the Fair band at ${score}. Lock in your next anchor window to climb back into Good.`.replace(/\s+/g, ' ');
+        if (score >= 50) {
+          return `${basePrompt} ${driftClause} Your rhythm is building smoothly at ${score}.`.replace(/\s+/g, ' ');
         }
-        return `${basePrompt} Score is ${score} out of one hundred. Focus on your high-leverage evening wind-down and sleep anchor to protect tomorrow's baseline.`;
+        return `${basePrompt} Your rhythm is underway at ${score}.`;
       }
 
       /* Cold-start-proof Samantha (en-US) Voice Lock */
@@ -1170,7 +1135,7 @@
         }
       } catch (e) {}
 
-      function playGentleHarmonicChime(force = false, tierScore = 80) {
+      function playGentleHarmonicChime(force = false, scoreVal = 80) {
         if (!force && !state.chimesEnabled) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1178,7 +1143,7 @@
           if (!audioContext) audioContext = new AudioCtx();
           if (audioContext.state === 'suspended') audioContext.resume();
           const now = audioContext.currentTime;
-          const notes = tierScore >= 85
+          const notes = scoreVal >= 85
             ? [523.25, 659.25, 783.99, 987.77, 1174.66]
             : [523.25, 659.25, 783.99, 987.77];
           notes.forEach((f, idx) => {
@@ -1264,8 +1229,8 @@
         } catch (e) { return false; }
       }
 
-      async function speakPrompt(text, clipId = '', bypassEnabled = false, tierScore = 80) {
-        playGentleHarmonicChime(false, tierScore);
+      async function speakPrompt(text, clipId = '', bypassEnabled = false, scoreVal = 80) {
+        playGentleHarmonicChime(false, scoreVal);
         if (!bypassEnabled && !state.voiceEnabled) return;
         if (clipId) {
           const played = await playClipById(clipId);
@@ -1445,7 +1410,7 @@
       let rippleAlpha = 0;
       const PARTICLES = Array.from({ length: 42 }, (_, i) => ({
         angle: (i / 42) * Math.PI * 2, ring: i % 2, phase: Math.random() * Math.PI * 2,
-        driftX: (Math.random() - 0.5) * 230, driftY: (Math.random() - 0.5) * 90,
+        driftX: (Math.random() - 0.5) * 230, driftY: (Math.random() - 0.5) * 96,
         speed: 0.4 + Math.random() * 0.65, size: 1.5 + Math.random() * 1.5
       }));
 
@@ -1454,7 +1419,7 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
         const rect = canvas.getBoundingClientRect();
         const w = Math.max(rect.width || 0, canvas.parentElement.clientWidth || 320);
-        const h = 146;
+        const h = 158;
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
         }
@@ -1468,10 +1433,10 @@
         const a = visualAlignment, decoherence = 1 - a;
         const rect = canvas.getBoundingClientRect();
         const w = Math.max(rect.width || 0, canvas.parentElement.clientWidth || 320);
-        const h = 146, cx = w * 0.5, cy = h * 0.5;
+        const h = 158, cx = w * 0.5, cy = h * 0.5;
         ctx.clearRect(0, 0, w, h);
 
-        const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 60 + a * 56);
+        const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 62 + a * 58);
         aura.addColorStop(0, `rgba(90, 200, 250, ${0.14 + a * 0.22})`);
         aura.addColorStop(0.58, `rgba(129, 140, 248, ${0.07 + a * 0.16})`);
         aura.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1480,11 +1445,11 @@
         for (let wIdx = 0; wIdx < 3; wIdx++) {
           ctx.beginPath();
           const freq = 1.6 + wIdx * 0.55 + decoherence * 1.4;
-          const amp = (10 + wIdx * 4.2) * (0.45 + a * 0.55);
+          const amp = (11 + wIdx * 4.5) * (0.45 + a * 0.55);
           const speed = t * (1.1 + wIdx * 0.28) * (wIdx % 2 === 0 ? 1 : -1);
           for (let x = 0; x <= w; x += 4) {
             const normX = x / w, envelope = Math.sin(normX * Math.PI);
-            const jitter = decoherence * Math.sin(x * 0.06 + t * 4.2 + wIdx) * 4.2;
+            const jitter = decoherence * Math.sin(x * 0.06 + t * 4.2 + wIdx) * 4.5;
             const y = cy + Math.sin(normX * Math.PI * 2 * freq + speed + wIdx) * amp * envelope + jitter;
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
@@ -1493,9 +1458,9 @@
         }
 
         [
-          { rx: 49, ry: 49, tilt: 0, color: `rgba(90, 200, 250, ${0.16 + a * 0.62})` },
-          { rx: 63, ry: 22, tilt: -0.36, color: `rgba(129, 140, 248, ${0.14 + a * 0.48})` },
-          { rx: 63, ry: 22, tilt: 0.36, color: `rgba(90, 200, 250, ${0.12 + a * 0.42})` }
+          { rx: 52, ry: 52, tilt: 0, color: `rgba(90, 200, 250, ${0.16 + a * 0.62})` },
+          { rx: 66, ry: 24, tilt: -0.36, color: `rgba(129, 140, 248, ${0.14 + a * 0.48})` },
+          { rx: 66, ry: 24, tilt: 0.36, color: `rgba(90, 200, 250, ${0.12 + a * 0.42})` }
         ].forEach((ring, idx) => {
           ctx.save(); ctx.translate(cx, cy);
           ctx.rotate(ring.tilt + decoherence * Math.sin(t * 1.5 + idx) * 0.25);
@@ -1507,7 +1472,7 @@
         });
 
         PARTICLES.forEach((p, idx) => {
-          const radius = p.ring === 0 ? 49 : 36;
+          const radius = p.ring === 0 ? 52 : 38;
           const theta = p.angle + t * (0.65 + a * 0.55) * (p.ring === 0 ? 1 : -1);
           const px = cx + Math.cos(theta) * radius * a + p.driftX * Math.cos(t * p.speed + p.phase) * decoherence;
           const py = cy + Math.sin(theta) * radius * a + p.driftY * Math.sin(t * p.speed * 1.1 + p.phase) * decoherence;
@@ -1549,7 +1514,7 @@
         const pillsEl = document.getElementById('weekPills');
         pillsEl.innerHTML = '';
         DAYS.forEach(day => {
-          const evalDay = evaluateCircadianReadiness(day.id);
+          const evalDay = evaluateCircadianRhythm(day.id);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'day-pill' + (state.selectedDay === day.id ? ' selected' : '') + (day.scalp ? ' scalp-day' : '') + (evalDay.doneBlocks === evalDay.totalBlocks && evalDay.totalBlocks > 0 ? ' day-complete' : '');
@@ -1562,25 +1527,16 @@
       function renderAlignmentHero() {
         const blocks = sortBlocks(state.schedules[state.selectedDay] || []);
         state.schedules[state.selectedDay] = blocks;
-        const evalData = evaluateCircadianReadiness(state.selectedDay);
+        const evalData = evaluateCircadianRhythm(state.selectedDay);
         targetAlignment = evalData.score / 100;
 
         document.getElementById('alignmentPercent').textContent = String(evalData.score);
-        const tierBadge = document.getElementById('scoreTierBadge');
-        tierBadge.textContent = evalData.tier.label;
-        tierBadge.className = `tier-badge ${evalData.tier.cls}`;
+        const stateLabel = document.getElementById('rhythmStateLabel');
+        stateLabel.textContent = evalData.rhythmState.label;
+        stateLabel.className = `rhythm-state-label ${evalData.rhythmState.cls}`;
 
-        document.getElementById('completionCount').textContent = `${evalData.doneBlocks} of ${evalData.totalBlocks} blocks`;
+        document.getElementById('completionCount').textContent = `${evalData.doneBlocks} of ${evalData.totalBlocks} completed`;
 
-        // Horizon tiles
-        document.getElementById('hzAcuteVal').textContent = String(evalData.acuteExecution);
-        document.getElementById('hzAcuteTag').textContent = getScoreTierMeta(evalData.acuteExecution).label;
-        document.getElementById('hzTimingVal').textContent = String(evalData.timingScore);
-        document.getElementById('hzTimingTag').textContent = getScoreTierMeta(evalData.timingScore).label;
-        document.getElementById('hzResilienceVal').textContent = evalData.resilienceTier;
-        document.getElementById('hzResilienceTag').textContent = `${evalData.resilienceAvg} avg`;
-
-        // Persist today's score into rolling history & update streak
         const realTodayId = new Date().getDay(), todayKey = getLocalDateKey();
         if (state.selectedDay === realTodayId) {
           state.dailyScoreHistory[todayKey] = evalData.score;
@@ -1616,72 +1572,35 @@
         }
       }
 
-      function renderScoreDrawer() {
-        const evalData = evaluateCircadianReadiness(state.selectedDay);
-        document.getElementById('drawerScoreBig').textContent = String(evalData.score);
-        const dBadge = document.getElementById('drawerTierBadge');
-        dBadge.textContent = evalData.tier.label;
-        dBadge.className = `tier-badge ${evalData.tier.cls}`;
+      function renderRhythmSheet() {
+        const evalData = evaluateCircadianRhythm(state.selectedDay);
+        document.getElementById('sheetScoreBig').textContent = String(evalData.score);
+        const sLabel = document.getElementById('sheetStateLabel');
+        sLabel.textContent = evalData.rhythmState.label;
+        sLabel.className = `rhythm-state-label ${evalData.rhythmState.cls}`;
+        document.getElementById('sheetSummaryCopy').textContent = evalData.rhythmState.summary;
 
-        document.getElementById('drawerResilienceTier').textContent = evalData.resilienceTier;
-        document.getElementById('drawerResilienceAvg').textContent = `14d Avg: ${evalData.resilienceAvg} / 100`;
-
-        const contribEl = document.getElementById('contributorsList');
-        contribEl.innerHTML = '';
-        evalData.contributors.forEach(item => {
-          const meta = getScoreTierMeta(item.score);
+        const winEl = document.getElementById('windowsList');
+        winEl.innerHTML = '';
+        evalData.windows.forEach(w => {
           const row = document.createElement('div');
-          row.className = 'contrib-row';
+          row.className = 'ios-row';
           row.innerHTML = `
-            <div class="contrib-top">
-              <div>
-                <div class="contrib-name">${escapeHtml(item.name)}</div>
-                <div class="contrib-sub">${escapeHtml(item.ouraMap)} • ${meta.label}</div>
-              </div>
-              <span class="contrib-val" style="color:${meta.color};">${item.score}</span>
-            </div>
-            <div class="contrib-track"><div class="contrib-fill" style="width:${item.score}%; background:${meta.color};"></div></div>`;
-          contribEl.appendChild(row);
+            <span class="ios-row-label">${escapeHtml(w.name)}</span>
+            <span class="window-status-tag ${w.status.cls}">${escapeHtml(w.status.text)}</span>`;
+          winEl.appendChild(row);
         });
 
-        const scalpDaysDone = [1, 3, 5].filter(dId => {
-          const ev = (state.schedules[dId] || []).find(b => (b.title || '').toLowerCase().includes('evening'));
-          return ev && ev.completed;
-        }).length;
-
-        const milestones = [
-          {
-            title: 'Optimal Readiness Crown (85+ Today)',
-            unlocked: evalData.score >= 85,
-            status: evalData.score >= 85 ? 'Unlocked' : `${Math.max(0, 85 - evalData.score)} pts away`
-          },
-          {
-            title: 'Mon / Wed / Fri Ketoconazole Scalp Cycle',
-            unlocked: scalpDaysDone === 3,
-            status: scalpDaysDone === 3 ? 'Unlocked' : `${scalpDaysDone} of 3 days`
-          },
-          {
-            title: '7-Day Consecutive Protocol Streak',
-            unlocked: state.streak >= 7,
-            status: state.streak >= 7 ? 'Unlocked' : `${state.streak} of 7 days`
-          },
-          {
-            title: 'Exceptional 14-Day Resilience (92+ Avg)',
-            unlocked: evalData.resilienceAvg >= 92,
-            status: evalData.resilienceAvg >= 92 ? 'Unlocked' : `${evalData.resilienceAvg} / 92 avg`
-          }
-        ];
-
-        const msEl = document.getElementById('milestonesList');
-        msEl.innerHTML = '';
-        milestones.forEach(m => {
-          const row = document.createElement('div');
-          row.className = 'milestone-row';
-          row.innerHTML = `
-            <span style="font-size:13.5px; font-weight:500;">${escapeHtml(m.title)}</span>
-            <span class="milestone-status ${m.unlocked ? 'unlocked' : 'locked'}">${escapeHtml(m.status)}</span>`;
-          msEl.appendChild(row);
-        });
+        const consEl = document.getElementById('consistencyList');
+        consEl.innerHTML = `
+          <div class="ios-row">
+            <span class="ios-row-label">14-Day Rhythm</span>
+            <span style="font-size:14px; font-weight:600; color:var(--accent-cyan);">${escapeHtml(evalData.consistencyLabel)}</span>
+          </div>
+          <div class="ios-row">
+            <span class="ios-row-label">Consecutive Streak</span>
+            <span style="font-size:14px; font-weight:600; color:var(--label-secondary); font-variant-numeric:tabular-nums;">${state.streak} ${state.streak === 1 ? 'Day' : 'Days'}</span>
+          </div>`;
       }
 
       function renderRoutineList() {
@@ -1697,14 +1616,6 @@
           const durText = block.isFlex ? 'Flexible Window' : formatDuration(block.startTime, block.endTime);
           const berberinePill = block.isOptionalBerberine
             ? `<button type="button" class="berberine-mode-pill ${block.skipped ? '' : 'active-3x'}" data-toggle-berberine="${block.id}">${block.skipped ? '2x/Day — Skipped' : '3x/Day'}</button>` : '';
-
-          let timingBadgeHtml = '';
-          if (block.completed && !block.isFlex && block.completedAtMs && state.selectedDay === new Date().getDay()) {
-            const tf = computeBlockTimingFactor(block, state.selectedDay);
-            timingBadgeHtml = tf >= 1.0
-              ? '<span class="timing-badge">On Window</span>'
-              : '<span class="timing-badge drifted">Window Drift</span>';
-          }
 
           const timer = (state.activeTimers || {})[block.id];
           const timerHtml = timer ? `
@@ -1727,7 +1638,6 @@
                   <span class="block-duration">${durText}</span>
                   ${block.isFlex ? '<span class="flex-tag">Flexible</span>' : ''}
                   ${berberinePill}
-                  ${timingBadgeHtml}
                 </div>
                 <h2 class="block-title">${escapeHtml(block.title)}</h2>
                 ${steps.length ? `<div class="block-submeta">${doneSteps} of ${steps.length} steps</div>` : ''}
@@ -1767,9 +1677,9 @@
           if (block.berberineTimerTitle && state.autoStartBerberineTimer !== false) {
             startTimer(block.id, block.berberineTimerTitle, 20 * 60, false);
           }
-          const evalAfter = evaluateCircadianReadiness(state.selectedDay);
-          const dynamicPrompt = buildTieredRewardVoicePrompt(block, evalAfter);
-          speakPrompt(dynamicPrompt, block.assignedClipId || '', false, evalAfter.score);
+          const evalAfter = evaluateCircadianRhythm(state.selectedDay);
+          const calmPrompt = buildCalmVoiceCoaching(block, evalAfter);
+          speakPrompt(calmPrompt, block.assignedClipId || '', false, evalAfter.score);
         }
         saveState(); renderAll();
       }
@@ -1858,8 +1768,7 @@
       backdrop.addEventListener('click', closeSheets);
       document.querySelectorAll('[data-close-sheet]').forEach(el => el.addEventListener('click', closeSheets));
 
-      document.getElementById('openScoreDrawerBtn').addEventListener('click', () => { renderScoreDrawer(); openSheet('scoreDrawerSheet'); });
-      document.getElementById('horizonStrip').addEventListener('click', () => { renderScoreDrawer(); openSheet('scoreDrawerSheet'); });
+      document.getElementById('openRhythmSheetBtn').addEventListener('click', () => { renderRhythmSheet(); openSheet('rhythmSheet'); });
 
       document.getElementById('openSettingsBtn').addEventListener('click', async () => {
         confirmApplyAll = false; confirmResetToday = false; confirmRestoreDefaults = false;
