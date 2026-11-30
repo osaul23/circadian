@@ -554,7 +554,7 @@
             <div class="telemetry-cell"><span class="telemetry-k">ACTIVE VOICE</span><span id="telVoice" class="telemetry-v">Samantha (en-US)</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">STORAGE ENGINE</span><span id="telStorage" class="telemetry-v">localStorage</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">LAUNCH MODE</span><span id="telMode" class="telemetry-v">Web App</span></div>
-            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v6.0 14-Block</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v7.0 Granular</span></div>
           </div>
         </div>
       </div>
@@ -629,7 +629,7 @@
       };
 
       const STORAGE_KEY = 'circadian_apple_v1';
-      const PROTOCOL_SCHEMA_VERSION = 6;
+      const PROTOCOL_SCHEMA_VERSION = 7;
       const DAYS = [
         { id: 1, short: 'Mon', full: 'Monday', scalp: true },
         { id: 2, short: 'Tue', full: 'Tuesday', scalp: false },
@@ -657,15 +657,21 @@
       function buildDefaultDayBlocks(dayId) {
         const hasNizoral = isScalpWashDay(dayId);
         const eveningSteps = hasNizoral ? [
-          { id: `st_${dayId}_13_1`, text: 'Internal: Magnesium Bisglycinate (2–3 caps) + Doctor’s Best PepZin GI (1 cap)', done: false },
-          { id: `st_${dayId}_13_2`, text: 'Shower — Asmazon / Nizoral 2% on scalp, front hairline & nape for 5 min, rinse & dry completely', done: false, hasFiveMinTimer: true },
-          { id: `st_${dayId}_13_3`, text: 'Scalp (Daily, dry): Multi-Peptide Hair Density Serum (1.5–2 cm behind hairline)', done: false },
-          { id: `st_${dayId}_13_4`, text: 'Face (Daily, dry): Acretin 0.025% (nose/forehead) + Marpalene (cheeks/jaw) → Effaclar H Iso-Biome', done: false }
+          { id: `st_${dayId}_13_1`, text: 'Internal: Magnesium Bisglycinate (2–3 caps)', done: false },
+          { id: `st_${dayId}_13_2`, text: 'Internal: Doctor’s Best PepZin GI (1 cap)', done: false },
+          { id: `st_${dayId}_13_3`, text: 'Shower — Asmazon / Nizoral 2% on scalp, front hairline & nape for 5 min, rinse & dry completely', done: false, hasFiveMinTimer: true },
+          { id: `st_${dayId}_13_4`, text: 'Scalp (Daily, dry): Multi-Peptide Hair Density Serum (1.5–2 cm behind hairline)', done: false },
+          { id: `st_${dayId}_13_5`, text: 'Face (Daily, dry): Acretin 0.025% (nose/forehead)', done: false },
+          { id: `st_${dayId}_13_6`, text: 'Face (Daily, dry): Marpalene (cheeks/jaw)', done: false },
+          { id: `st_${dayId}_13_7`, text: 'Face buffer: Effaclar H Iso-Biome', done: false }
         ] : [
-          { id: `st_${dayId}_13_1`, text: 'Internal: Magnesium Bisglycinate (2–3 caps) + Doctor’s Best PepZin GI (1 cap)', done: false },
-          { id: `st_${dayId}_13_2`, text: 'Cleanse (CeraVe or Effaclar Gel) & dry completely', done: false },
-          { id: `st_${dayId}_13_3`, text: 'Scalp (Daily, dry): Multi-Peptide Hair Density Serum (1.5–2 cm behind hairline)', done: false },
-          { id: `st_${dayId}_13_4`, text: 'Face (Daily, dry): Acretin 0.025% (nose/forehead) + Marpalene (cheeks/jaw) → Effaclar H Iso-Biome', done: false }
+          { id: `st_${dayId}_13_1`, text: 'Internal: Magnesium Bisglycinate (2–3 caps)', done: false },
+          { id: `st_${dayId}_13_2`, text: 'Internal: Doctor’s Best PepZin GI (1 cap)', done: false },
+          { id: `st_${dayId}_13_3`, text: 'Cleanse (CeraVe or Effaclar Gel) & dry completely', done: false },
+          { id: `st_${dayId}_13_4`, text: 'Scalp (Daily, dry): Multi-Peptide Hair Density Serum (1.5–2 cm behind hairline)', done: false },
+          { id: `st_${dayId}_13_5`, text: 'Face (Daily, dry): Acretin 0.025% (nose/forehead)', done: false },
+          { id: `st_${dayId}_13_6`, text: 'Face (Daily, dry): Marpalene (cheeks/jaw)', done: false },
+          { id: `st_${dayId}_13_7`, text: 'Face buffer: Effaclar H Iso-Biome', done: false }
         ];
 
         return [
@@ -678,7 +684,8 @@
               { id: `st_${dayId}_1_1`, text: 'Internal: Thiotacid 600 (1 tab) with water', done: false },
               { id: `st_${dayId}_1_2`, text: 'Cleanse with Effaclar Gel', done: false },
               { id: `st_${dayId}_1_3`, text: 'Apply Effaclar Duo+M (forehead/T-zone)', done: false },
-              { id: `st_${dayId}_1_4`, text: 'Apply Effaclar H Iso-Biome + SPF 50 (1 cm below hairline)', done: false }
+              { id: `st_${dayId}_1_4`, text: 'Apply Effaclar H Iso-Biome (if needed)', done: false },
+              { id: `st_${dayId}_1_5`, text: 'Apply SPF 50 (1 cm below hairline)', done: false }
             ]
           },
           {
@@ -752,8 +759,11 @@
             voicePrompt: 'Lipid-anchored lunch and fat-soluble stack complete. Absorption parameters optimal.',
             steps: [
               { id: `st_${dayId}_8_1`, text: 'Include healthy dietary fat in meal', done: false },
-              { id: `st_${dayId}_8_2`, text: 'Take Pepon Plus + C-Zinc + Milga Advance mid-meal', done: false },
-              { id: `st_${dayId}_8_3`, text: 'Take Vitamin K2 MK-7 (100 mcg) + Vitamin D3 (20,000 IU on scheduled D3 day)', done: false }
+              { id: `st_${dayId}_8_2`, text: 'Take Pepon Plus mid-meal', done: false },
+              { id: `st_${dayId}_8_3`, text: 'Take C-Zinc (1 cap) mid-meal', done: false },
+              { id: `st_${dayId}_8_4`, text: 'Take Milga Advance (1 tab) mid-meal', done: false },
+              { id: `st_${dayId}_8_5`, text: 'Take Vitamin K2 MK-7 (100 mcg) mid-meal', done: false },
+              { id: `st_${dayId}_8_6`, text: 'Take Vitamin D3 (20,000 IU on scheduled D3 day)', done: false }
             ]
           },
           {
@@ -1085,7 +1095,7 @@
         // 8. Topical & Scalp Barrier Cadence (11%)
         const amSkinSteps = (wakeBlk?.steps || []).slice(1);
         const amSkinRatio = amSkinSteps.length ? (amSkinSteps.filter(s => s.done).length / amSkinSteps.length) : wakeRatio;
-        const pmSkinSteps = (eveningBlk?.steps || []).slice(1);
+        const pmSkinSteps = (eveningBlk?.steps || []).slice(2);
         const pmSkinRatio = pmSkinSteps.length ? (pmSkinSteps.filter(s => s.done).length / pmSkinSteps.length) : getBlockCompletionRatio(eveningBlk);
         const rinseRatio = getBlockCompletionRatio(postWkBlk);
         const f8 = Math.round(((amSkinRatio * 0.35) + (pmSkinRatio * 0.50) + (rinseRatio * 0.15)) * 100);
