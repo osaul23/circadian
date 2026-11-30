@@ -410,7 +410,7 @@
           </div>
           <div class="alignment-meta-right">
             <div id="streakPill" class="streak-pill">0 Day Streak</div>
-            <div id="completionCount" class="completion-count">0 of 9 completed</div>
+            <div id="completionCount" class="completion-count">0 of 14 completed</div>
           </div>
         </div>
       </button>
@@ -420,7 +420,7 @@
       <div class="up-next-footer">
         <button id="upNextFocusBtn" type="button" class="up-next-pill">
           <span id="upNextBadge" class="up-next-badge">Up Next</span>
-          <span id="upNextLabel" class="up-next-label">06:00 • Wake Up (Fasted)</span>
+          <span id="upNextLabel" class="up-next-label">06:00 • Wake & Fasted Prime</span>
         </button>
         <button id="upNextCompleteBtn" type="button" class="up-next-done-btn">Done</button>
       </div>
@@ -526,16 +526,12 @@
         <div class="ios-group-header">Protocol Automation & Schedule</div>
         <div class="ios-grouped-list">
           <div class="ios-row">
-            <span class="ios-row-label">3x/Day Berberine (06:40 Active)</span>
-            <label class="ios-switch"><input id="globalBerberine3xToggle" type="checkbox" /><span class="ios-slider"></span></label>
-          </div>
-          <div class="ios-row">
-            <span class="ios-row-label">Auto-Start 20:00 Pre-Meal Timers</span>
+            <span class="ios-row-label">Auto-Start Pre-Meal Countdowns</span>
             <label class="ios-switch"><input id="autoTimerToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
           </div>
           <button id="applyAllDaysBtn" type="button" class="ios-row-btn"><span id="applyAllDaysLabel">Apply Today's Schedule to All 7 Days</span></button>
           <button id="resetTodayBtn" type="button" class="ios-row-btn destructive"><span id="resetTodayLabel">Reset Today's Progress</span></button>
-          <button id="restoreDefaultsBtn" type="button" class="ios-row-btn destructive"><span id="restoreDefaultsLabel">Restore Factory 10-Block Protocol</span></button>
+          <button id="restoreDefaultsBtn" type="button" class="ios-row-btn destructive"><span id="restoreDefaultsLabel">Restore 14-Block Mucosal & Circadian Protocol</span></button>
         </div>
       </div>
 
@@ -558,7 +554,7 @@
             <div class="telemetry-cell"><span class="telemetry-k">ACTIVE VOICE</span><span id="telVoice" class="telemetry-v">Samantha (en-US)</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">STORAGE ENGINE</span><span id="telStorage" class="telemetry-v">localStorage</span></div>
             <div class="telemetry-cell"><span class="telemetry-k">LAUNCH MODE</span><span id="telMode" class="telemetry-v">Web App</span></div>
-            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v3.0 Standalone</span></div>
+            <div class="telemetry-cell"><span class="telemetry-k">PROTOCOL</span><span class="telemetry-v">v6.0 14-Block</span></div>
           </div>
         </div>
       </div>
@@ -633,6 +629,7 @@
       };
 
       const STORAGE_KEY = 'circadian_apple_v1';
+      const PROTOCOL_SCHEMA_VERSION = 6;
       const DAYS = [
         { id: 1, short: 'Mon', full: 'Monday', scalp: true },
         { id: 2, short: 'Tue', full: 'Tuesday', scalp: false },
@@ -660,100 +657,161 @@
       function buildDefaultDayBlocks(dayId) {
         const hasNizoral = isScalpWashDay(dayId);
         const eveningSteps = hasNizoral ? [
-          { id: `st_${dayId}_9_1`, text: 'Shower — Asmazon / Nizoral 2% on scalp & front hairline for 5 min, rinse & dry completely', done: false, hasFiveMinTimer: true },
-          { id: `st_${dayId}_9_2`, text: 'Cleanse (CeraVe or Effaclar Gel)', done: false },
-          { id: `st_${dayId}_9_3`, text: 'Scalp (The Ordinary Multi-Peptide Serum, 1–2 cm behind hairline on dry scalp)', done: false },
-          { id: `st_${dayId}_9_4`, text: 'Face (Acretin 0.025% on nose/forehead + Marpalene on cheeks/jaw, buffered with Effaclar H Iso-Biome)', done: false }
+          { id: `st_${dayId}_13_1`, text: 'Internal: Magnesium Bisglycinate (2–3 caps) + Doctor’s Best PepZin GI (1 cap)', done: false },
+          { id: `st_${dayId}_13_2`, text: 'Shower — Asmazon / Nizoral 2% on scalp, front hairline & nape for 5 min, rinse & dry completely', done: false, hasFiveMinTimer: true },
+          { id: `st_${dayId}_13_3`, text: 'Scalp (Daily, dry): Multi-Peptide Hair Density Serum (1.5–2 cm behind hairline)', done: false },
+          { id: `st_${dayId}_13_4`, text: 'Face (Daily, dry): Acretin 0.025% (nose/forehead) + Marpalene (cheeks/jaw) → Effaclar H Iso-Biome', done: false }
         ] : [
-          { id: `st_${dayId}_9_2`, text: 'Cleanse (CeraVe or Effaclar Gel)', done: false },
-          { id: `st_${dayId}_9_3`, text: 'Scalp (The Ordinary Multi-Peptide Serum, 1–2 cm behind hairline on dry scalp)', done: false },
-          { id: `st_${dayId}_9_4`, text: 'Face (Acretin 0.025% on nose/forehead + Marpalene on cheeks/jaw, buffered with Effaclar H Iso-Biome)', done: false }
+          { id: `st_${dayId}_13_1`, text: 'Internal: Magnesium Bisglycinate (2–3 caps) + Doctor’s Best PepZin GI (1 cap)', done: false },
+          { id: `st_${dayId}_13_2`, text: 'Cleanse (CeraVe or Effaclar Gel) & dry completely', done: false },
+          { id: `st_${dayId}_13_3`, text: 'Scalp (Daily, dry): Multi-Peptide Hair Density Serum (1.5–2 cm behind hairline)', done: false },
+          { id: `st_${dayId}_13_4`, text: 'Face (Daily, dry): Acretin 0.025% (nose/forehead) + Marpalene (cheeks/jaw) → Effaclar H Iso-Biome', done: false }
         ];
 
         return [
           {
-            id: `blk_${dayId}_1`, startTime: '06:00', endTime: '06:40', title: 'Wake Up (Fasted)',
+            id: `blk_${dayId}_1`, startTime: '06:00', endTime: '06:40', title: 'Wake & Fasted Prime',
             isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Gives ALA a full 60-minute empty-stomach window before food while prepping your skin barrier first thing.',
-            voicePrompt: 'Fasted Thiotacid protocol complete. Sixty-minute clearance window is active, and your morning skin barrier is prepped.',
+            rationale: 'ALA requires an empty stomach to sensitize mitochondria to insulin. Duo+M dissolves sebum plugs while SPF 50 prevents UV squalene oxidation and pigment on Fitzpatrick IV–VI skin.',
+            voicePrompt: 'Fasted Thiotacid prime and morning skin barrier complete. Empty-stomach window active.',
             steps: [
-              { id: `st_${dayId}_1_1`, text: 'Take Thiotacid 600 with a large glass of water', done: false },
-              { id: `st_${dayId}_1_2`, text: 'Cleanse with Effaclar Foaming Gel', done: false },
-              { id: `st_${dayId}_1_3`, text: 'Thin layer of Effaclar Duo+M (forehead/T-zone)', done: false },
-              { id: `st_${dayId}_1_4`, text: 'Effaclar H Iso-Biome (if needed)', done: false },
-              { id: `st_${dayId}_1_5`, text: 'SPF 50', done: false }
+              { id: `st_${dayId}_1_1`, text: 'Internal: Thiotacid 600 (1 tab) with water', done: false },
+              { id: `st_${dayId}_1_2`, text: 'Cleanse with Effaclar Gel', done: false },
+              { id: `st_${dayId}_1_3`, text: 'Apply Effaclar Duo+M (forehead/T-zone)', done: false },
+              { id: `st_${dayId}_1_4`, text: 'Apply Effaclar H Iso-Biome + SPF 50 (1 cm below hairline)', done: false }
             ]
           },
           {
-            id: `blk_${dayId}_2`, startTime: '06:40', endTime: '07:00', title: 'Pre-Breakfast (Optional)',
-            isFlex: false, isOptionalBerberine: true, skipped: true, berberineTimerTitle: 'Pre-Breakfast Countdown',
+            id: `blk_${dayId}_2`, startTime: '06:40', endTime: '06:50', title: 'Pre-Breakfast Mucus Signal',
+            isFlex: false, isOptionalBerberine: false, skipped: false,
+            timerTitle: 'Pre-Breakfast Mucus Window', timerDurationSec: 10 * 60,
             completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Allows 40 minutes for Thiotacid to clear before introducing Berberine 20 minutes prior to breakfast.',
-            voicePrompt: 'Morning Berberine logged. Twenty-minute countdown to breakfast has started.',
-            steps: [{ id: `st_${dayId}_2_1`, text: 'Berberine (500 mg) with water', done: false }]
-          },
-          {
-            id: `blk_${dayId}_3`, startTime: '07:00', endTime: '07:30', title: 'Day Start & Breakfast',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Cleanly ends the fasted ALA window without stomach upset.',
-            voicePrompt: 'Breakfast logged. Fasted window closed cleanly.',
-            steps: [{ id: `st_${dayId}_3_1`, text: 'Eat breakfast', done: false }]
-          },
-          {
-            id: `blk_${dayId}_4`, startTime: '12:40', endTime: '13:00', title: 'Pre-Lunch',
-            isFlex: false, isOptionalBerberine: false, skipped: false, berberineTimerTitle: 'Pre-Lunch Countdown',
-            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: '20-minute lead time primes AMPK and blunts the midday glucose and insulin spike to protect SHBG.',
-            voicePrompt: 'Midday Berberine logged. Twenty minutes until your lunch window opens.',
-            steps: [{ id: `st_${dayId}_4_1`, text: 'Berberine (500 mg) with water', done: false }]
-          },
-          {
-            id: `blk_${dayId}_5`, startTime: '13:00', endTime: '13:45', title: 'Lunch',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Dietary fat maximizes saw palmetto and pumpkin seed absorption; food prevents zinc nausea.',
-            voicePrompt: 'Lunch and midday supplements complete. Absorption parameters optimal.',
+            rationale: 'Chewing activates DGL with saliva enzymes to signal lower oesophageal and upper stomach cells to secrete thick protective mucus 20 minutes before food, laying down a biological cushion without blocking pills.',
+            voicePrompt: 'Pre-breakfast DGL chewed. Saliva-activated mucus cushion is building; ten minutes until Slippery Elm lubrication.',
             steps: [
-              { id: `st_${dayId}_5_1`, text: 'Include healthy fat in meal', done: false },
-              { id: `st_${dayId}_5_2`, text: 'Take Pepon Plus mid-meal', done: false },
-              { id: `st_${dayId}_5_3`, text: 'Take C-Zinc (1 cap) mid-meal', done: false },
-              { id: `st_${dayId}_5_4`, text: 'Take Milga Advance (1 tab) mid-meal', done: false }
+              { id: `st_${dayId}_2_1`, text: 'Natural Factors DGL (1 chewable, chewed slowly)', done: false }
             ]
           },
           {
-            id: `blk_${dayId}_6`, startTime: '16:30', endTime: '17:00', title: 'Post-Walk / Workout',
+            id: `blk_${dayId}_3`, startTime: '06:50', endTime: '07:00', title: 'Pre-Breakfast Lubrication',
+            isFlex: false, isOptionalBerberine: false, skipped: false,
+            timerTitle: 'Pre-Breakfast Glide Countdown', timerDurationSec: 10 * 60,
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Taken 10 minutes before eating (and 50 min after Thiotacid so it never slows ALA uptake). Mucilage swells into a slick gel that coats the diaphragmatic pinch point so solid food glides past without catching or triggering spasms.',
+            voicePrompt: 'Slippery Elm gel taken. Ten-minute mucosal glide countdown before breakfast has started.',
+            steps: [
+              { id: `st_${dayId}_3_1`, text: 'Nature’s Way Slippery Elm Bark with warm water', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_4`, startTime: '07:00', endTime: '07:30', title: 'Breakfast & Tissue Repair',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Zinc-L-Carnosine forms a slow-dissolving chelate that adheres directly to irritated oesophageal/pouch mucosa, healing raw nerve endings so stretching does not trigger spasms. Placed 3 hours before 10:00 AM iron.',
+            voicePrompt: 'Breakfast and PepZin GI tissue repair logged. Finish tea or coffee by nine AM ahead of mid-morning iron.',
+            steps: [
+              { id: `st_${dayId}_4_1`, text: 'Doctor’s Best PepZin GI (1 cap)', done: false },
+              { id: `st_${dayId}_4_2`, text: 'Clean, low-sugar breakfast (EVOO only; finish tea/coffee by 09:00)', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_5`, startTime: '10:00', endTime: '10:15', title: 'Mid-Morning Iron (8–12 wk)',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Isolated 3 hours after breakfast/PepZin GI and 3 hours before lunch/C-Zinc (and 60 min away from coffee/tea) so nothing blocks iron uptake while lifting ferritin from 37 ug/L toward 60–80 ug/L.',
+            voicePrompt: 'Isolated mid-morning Iron Bisglycinate logged with plain water. Clear of zinc and tannins for maximum ferritin uptake.',
+            steps: [
+              { id: `st_${dayId}_5_1`, text: 'Gentle Iron Bisglycinate — 1 tablet (14 mg) with plain water', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_6`, startTime: '12:35', endTime: '12:50', title: 'Pre-Lunch Glucose & Mucus Prime',
+            isFlex: false, isOptionalBerberine: false, skipped: false,
+            timerTitle: 'Berberine Clearance (15m)', timerDurationSec: 15 * 60,
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Berberine taken 25 minutes pre-meal activates AMPK to blunt glucose/insulin spikes and protect SHBG; DGL stimulates natural protective mucus ahead of lunch.',
+            voicePrompt: 'Pre-lunch Berberine and chewed DGL logged. Fifteen-minute clearance timer running before Slippery Elm.',
+            steps: [
+              { id: `st_${dayId}_6_1`, text: 'Berberine HCl (500 mg) with water', done: false },
+              { id: `st_${dayId}_6_2`, text: 'Natural Factors DGL (1 chewable, chewed slowly)', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_7`, startTime: '12:50', endTime: '13:00', title: 'Pre-Lunch Lubrication',
+            isFlex: false, isOptionalBerberine: false, skipped: false,
+            timerTitle: 'Pre-Lunch Glide Countdown', timerDurationSec: 10 * 60,
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Gives Berberine 15 minutes to clear the stomach first, then lays down a fresh mucilage glide layer over the hernia pinch point right before solid lunch bites arrive.',
+            voicePrompt: 'Pre-lunch Slippery Elm taken. Ten-minute mucosal glide countdown before lunch has started.',
+            steps: [
+              { id: `st_${dayId}_7_1`, text: 'Nature’s Way Slippery Elm Bark with warm water', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_8`, startTime: '13:00', endTime: '13:45', title: 'Lunch (Lipid-Anchored)',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Dietary fat maximizes absorption of saw palmetto/pumpkin seed (5-alpha-reductase/DHT control), D3, and K2 MK-7 (directs calcium into bone, not arteries). Food prevents zinc nausea.',
+            voicePrompt: 'Lipid-anchored lunch and fat-soluble stack complete. Absorption parameters optimal.',
+            steps: [
+              { id: `st_${dayId}_8_1`, text: 'Include healthy dietary fat in meal', done: false },
+              { id: `st_${dayId}_8_2`, text: 'Take Pepon Plus + C-Zinc + Milga Advance mid-meal', done: false },
+              { id: `st_${dayId}_8_3`, text: 'Take Vitamin K2 MK-7 (100 mcg) + Vitamin D3 (20,000 IU on scheduled D3 day)', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_9`, startTime: '16:30', endTime: '17:00', title: 'Post-Walk / Training',
             isFlex: true, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Stops sweat and scalp sebum from migrating onto the upper forehead.',
-            voicePrompt: 'Post-workout rinse complete. Forehead and hairline cleared.',
-            steps: [{ id: `st_${dayId}_6_1`, text: 'Quick plain-water rinse across face and front hairline within 20–30 min of sweating', done: false }]
+            rationale: 'Removes sweat salts and scalp lipids before they feed Malassezia yeast along the upper forehead border.',
+            voicePrompt: 'Post-training plain-water rinse complete. Forehead and hairline barrier cleared.',
+            steps: [
+              { id: `st_${dayId}_9_1`, text: 'Rinse face & front hairline with plain water within 20–30 min of sweating', done: false }
+            ]
           },
           {
-            id: `blk_${dayId}_7`, startTime: '18:40', endTime: '19:00', title: 'Pre-Dinner',
-            isFlex: false, isOptionalBerberine: false, skipped: false, berberineTimerTitle: 'Pre-Dinner Countdown',
+            id: `blk_${dayId}_10`, startTime: '18:35', endTime: '18:50', title: 'Pre-Dinner Glucose & Mucus Prime',
+            isFlex: false, isOptionalBerberine: false, skipped: false,
+            timerTitle: 'Berberine Clearance (15m)', timerDurationSec: 15 * 60,
             completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Blunts the evening insulin surge before your last meal.',
-            voicePrompt: 'Evening Berberine logged. Twenty minutes until dinner.',
-            steps: [{ id: `st_${dayId}_7_1`, text: 'Berberine (500 mg) with water', done: false }]
+            rationale: 'Blunts the evening insulin surge while priming lower oesophageal mucus protection before dinner.',
+            voicePrompt: 'Pre-dinner Berberine and chewed DGL logged. Fifteen-minute clearance timer active before Slippery Elm.',
+            steps: [
+              { id: `st_${dayId}_10_1`, text: 'Berberine HCl (500 mg) with water', done: false },
+              { id: `st_${dayId}_10_2`, text: 'Natural Factors DGL (1 chewable, chewed slowly)', done: false }
+            ]
           },
           {
-            id: `blk_${dayId}_8`, startTime: '19:00', endTime: '19:45', title: 'Dinner',
-            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Leaves a 2.5 to 3 hour digestion gap before sleep so late insulin doesn’t blunt overnight growth hormone.',
-            voicePrompt: 'Dinner complete. Overnight recovery digestion window is now active.',
-            steps: [{ id: `st_${dayId}_8_1`, text: 'Eat dinner', done: false }]
+            id: `blk_${dayId}_11`, startTime: '18:50', endTime: '19:00', title: 'Pre-Dinner Lubrication',
+            isFlex: false, isOptionalBerberine: false, skipped: false,
+            timerTitle: 'Pre-Dinner Glide Countdown', timerDurationSec: 10 * 60,
+            completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Lubricates the lower oesophagus and hernia pouch 10 minutes before evening solid food.',
+            voicePrompt: 'Pre-dinner Slippery Elm taken. Ten-minute mucosal glide countdown before dinner has started.',
+            steps: [
+              { id: `st_${dayId}_11_1`, text: 'Nature’s Way Slippery Elm Bark with warm water', done: false }
+            ]
           },
           {
-            id: `blk_${dayId}_9`, startTime: '21:15', endTime: '22:00', title: 'Evening Wind-Down',
+            id: `blk_${dayId}_12`, startTime: '19:00', endTime: '19:45', title: 'Dinner',
             isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Applying 45 minutes before bed ensures serums and retinoids absorb into the skin and scalp rather than transferring onto your pillowcase.',
-            voicePrompt: 'Evening scalp and retinoid protocol complete. Ready for rest.',
+            rationale: 'Finishes 3 hours before bed so gastric volume is low when you lie flat, preventing overnight micro-reflux.',
+            voicePrompt: 'Clean low-sugar dinner logged. Three-hour pre-sleep gastric clearance window is now active.',
+            steps: [
+              { id: `st_${dayId}_12_1`, text: 'Clean, low-sugar dinner (finish 3h before bed)', done: false }
+            ]
+          },
+          {
+            id: `blk_${dayId}_13`, startTime: '21:15', endTime: '22:00', title: 'Evening Wind-Down & Overnight Repair',
+            isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
+            rationale: 'Magnesium relaxes diaphragmatic/oesophageal smooth-muscle clamping, activates Vitamin D3, and deepens sleep; evening PepZin GI coats and repairs the pouch lining against overnight micro-reflux. Acretin/Marpalene drive epidermal turnover and nasal bridge scar softening.',
+            voicePrompt: 'Evening wind-down, Magnesium relaxation, PepZin GI pouch shield, and topical repair complete.',
             steps: eveningSteps
           },
           {
-            id: `blk_${dayId}_10`, startTime: '22:00', endTime: '06:00', title: 'Sleep',
+            id: `blk_${dayId}_14`, startTime: '22:00', endTime: '06:00', title: 'Sleep',
             isFlex: false, isOptionalBerberine: false, skipped: false, completed: false, completedAtMs: null, expanded: false, assignedClipId: '',
-            rationale: 'Peak overnight skin barrier repair, collagen synthesis, and follicular recovery.',
-            voicePrompt: 'Sleep protocol initiated. Have a restful night.',
-            steps: [{ id: `st_${dayId}_10_1`, text: 'Lights out (8-hour sleep block to 06:00 AM)', done: false }]
+            rationale: 'Peak overnight mucosal healing, collagen remodeling, and follicular recovery.',
+            voicePrompt: 'Sleep recovery block initiated. Have a restful night.',
+            steps: [
+              { id: `st_${dayId}_14_1`, text: 'Lights out (8-hour recovery block to 06:00 AM)', done: false }
+            ]
           }
         ];
       }
@@ -762,14 +820,15 @@
         const schedules = {};
         DAYS.forEach(d => { schedules[d.id] = buildDefaultDayBlocks(d.id); });
         return {
+          schemaVersion: PROTOCOL_SCHEMA_VERSION,
           selectedDay: new Date().getDay(),
           lastActiveDateKey: getLocalDateKey(),
           voiceEnabled: true,
           dynamicRewardVoice: true,
           chimesEnabled: true,
           voiceURI: 'auto_samantha',
-          auditionPhrase: 'Evening scalp and retinoid protocol complete. Everything is aligned—you have reached Peak rhythm at ninety-one.',
-          autoStartBerberineTimer: true,
+          auditionPhrase: 'Evening wind-down, Magnesium relaxation, PepZin GI pouch shield, and topical repair complete.',
+          autoStartPreMealTimers: true,
           streak: 0,
           completedDates: [],
           dailyScoreHistory: {},
@@ -786,6 +845,9 @@
           if (!parsed || !parsed.schedules) return createInitialState();
           if (!parsed.voiceURI) parsed.voiceURI = 'auto_samantha';
           if (parsed.dynamicRewardVoice === undefined) parsed.dynamicRewardVoice = true;
+          if (parsed.autoStartPreMealTimers === undefined) {
+            parsed.autoStartPreMealTimers = parsed.autoStartBerberineTimer !== undefined ? parsed.autoStartBerberineTimer : true;
+          }
           if (!Array.isArray(parsed.completedDates)) {
             parsed.completedDates = [];
             if (parsed.lastFullCompletionDate) {
@@ -795,6 +857,14 @@
           }
           if (!parsed.dailyScoreHistory || typeof parsed.dailyScoreHistory !== 'object') parsed.dailyScoreHistory = {};
           if (!parsed.activeTimers || typeof parsed.activeTimers !== 'object') parsed.activeTimers = {};
+
+          // Seamless migration to the 14-block Mucosal Shield & Circadian Protocol while preserving streaks & history
+          if ((parsed.schemaVersion || 0) < PROTOCOL_SCHEMA_VERSION) {
+            DAYS.forEach(d => { parsed.schedules[d.id] = buildDefaultDayBlocks(d.id); });
+            parsed.activeTimers = {};
+            parsed.schemaVersion = PROTOCOL_SCHEMA_VERSION;
+            store.set(STORAGE_KEY, JSON.stringify(parsed));
+          }
           return parsed;
         } catch (e) { return createInitialState(); }
       }
@@ -864,28 +934,28 @@
       function sortBlocks(blocks) { return [...blocks].sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime)); }
 
       /* =====================================================================
-         INVISIBLE 9-FACTOR RHYTHM ENGINE (APPLE HIG PROGRESSIVE DISCLOSURE)
+         INVISIBLE 9-FACTOR RHYTHM ENGINE (14-BLOCK MUCOSAL & CIRCADIAN PROTOCOL)
          ===================================================================== */
       function getCalmRhythmState(score) {
         if (score >= 85) {
           return {
             label: 'Peak',
             cls: 'state-peak',
-            summary: 'Your timing windows and core protocol anchors are closely aligned.'
+            summary: 'Your mucosal buffers, mineral spacing, and circadian anchors are closely aligned.'
           };
         }
         if (score >= 70) {
           return {
             label: 'In Sync',
             cls: 'state-insync',
-            summary: 'Steady physiological rhythm across your active windows today.'
+            summary: 'Steady physiological rhythm across your active meal and repair windows today.'
           };
         }
         if (score >= 50) {
           return {
             label: 'Building',
             cls: 'state-building',
-            summary: 'Core morning and midday anchors are underway; evening windows remain open.'
+            summary: 'Morning clearance and daytime windows are underway; evening repair windows remain open.'
           };
         }
         return {
@@ -947,39 +1017,50 @@
         const doneBlocks = active.filter(b => b.completed).length;
         const totalBlocks = active.length;
 
-        const findByTitle = (sub) => blocks.find(b => (b.title || '').toLowerCase().includes(sub));
-        const wakeBlk = findByTitle('wake up');
-        const preBfBlk = findByTitle('pre-breakfast');
-        const bfBlk = findByTitle('breakfast') && !findByTitle('breakfast').isOptionalBerberine ? findByTitle('breakfast') : blocks.find(b => b.id.endsWith('_3'));
-        const preLunchBlk = findByTitle('pre-lunch');
-        const lunchBlk = blocks.find(b => (b.title || '').toLowerCase() === 'lunch') || findByTitle('lunch');
-        const postWkBlk = findByTitle('post-walk') || findByTitle('workout');
-        const preDinBlk = findByTitle('pre-dinner');
-        const dinnerBlk = blocks.find(b => (b.title || '').toLowerCase() === 'dinner') || findByTitle('dinner');
-        const eveningBlk = findByTitle('evening');
-        const sleepBlk = findByTitle('sleep');
+        const findByIdOrTitle = (idSuffix, sub) =>
+          blocks.find(b => b.id.endsWith(idSuffix)) || blocks.find(b => (b.title || '').toLowerCase().includes(sub));
+
+        const wakeBlk = findByIdOrTitle('_1', 'wake');
+        const preBfDglBlk = findByIdOrTitle('_2', 'pre-breakfast mucus');
+        const preBfElmBlk = findByIdOrTitle('_3', 'pre-breakfast lubrication');
+        const bfBlk = findByIdOrTitle('_4', 'breakfast & tissue');
+        const ironBlk = findByIdOrTitle('_5', 'iron');
+        const preLunchPrimeBlk = findByIdOrTitle('_6', 'pre-lunch glucose');
+        const preLunchElmBlk = findByIdOrTitle('_7', 'pre-lunch lubrication');
+        const lunchBlk = findByIdOrTitle('_8', 'lunch');
+        const postWkBlk = findByIdOrTitle('_9', 'post-walk');
+        const preDinPrimeBlk = findByIdOrTitle('_10', 'pre-dinner glucose');
+        const preDinElmBlk = findByIdOrTitle('_11', 'pre-dinner lubrication');
+        const dinnerBlk = findByIdOrTitle('_12', 'dinner');
+        const eveningBlk = findByIdOrTitle('_13', 'evening');
+        const sleepBlk = findByIdOrTitle('_14', 'sleep');
 
         const historyEntries = Object.entries(state.dailyScoreHistory || {}).sort((a, b) => a[0].localeCompare(b[0]));
         const last14 = historyEntries.slice(-14).map(e => e[1]);
 
-        // Underlying 9 weighted factors (hidden from UI)
+        // 1. Fasted ALA Clearance & Iron Isolation (14%)
         const wakeRatio = getBlockCompletionRatio(wakeBlk);
         const wakeTiming = wakeBlk?.completed ? computeBlockTimingFactor(wakeBlk, dayId) : 1.0;
-        const f1 = Math.round(wakeRatio * 100 * (0.75 + 0.25 * wakeTiming));
+        const ironRatio = getBlockCompletionRatio(ironBlk);
+        const f1 = Math.round(((wakeRatio * 0.65) + (ironRatio * 0.35)) * 100 * (0.78 + 0.22 * wakeTiming));
 
+        // 2. Pre-Sleep Digestion Gap (11%)
         const dinRatio = getBlockCompletionRatio(dinnerBlk);
         const dinTiming = dinnerBlk?.completed ? computeBlockTimingFactor(dinnerBlk, dayId) : 1.0;
         const f2 = Math.round(dinRatio * 100 * (0.70 + 0.30 * dinTiming));
 
+        // 3. Overnight Recovery Block (13%)
         const sleepRatio = getBlockCompletionRatio(sleepBlk);
         const sleepTiming = sleepBlk?.completed ? computeBlockTimingFactor(sleepBlk, dayId) : 1.0;
         const f3 = Math.round(sleepRatio * 100 * (0.75 + 0.25 * sleepTiming));
 
+        // 4. 14-Day Recovery Balance (9%)
         const todayRecoveryPair = Math.round(((sleepRatio + getBlockCompletionRatio(eveningBlk)) / 2) * 100);
         const hist14Avg = last14.length ? (last14.reduce((a, b) => a + b, 0) / last14.length) : todayRecoveryPair;
         const f4 = Math.round(last14.length ? (todayRecoveryPair * 0.45 + hist14Avg * 0.55) : todayRecoveryPair);
 
-        const anchorBlocks = [wakeBlk, bfBlk, dinnerBlk, sleepBlk].filter(Boolean);
+        // 5. Anchor Timing Regularity (11%)
+        const anchorBlocks = [wakeBlk, bfBlk, ironBlk, dinnerBlk, sleepBlk].filter(Boolean);
         const completedAnchors = anchorBlocks.filter(b => b.completed);
         let f5 = 0;
         if (completedAnchors.length > 0) {
@@ -987,35 +1068,44 @@
           f5 = Math.round(avgFactor * 100);
         }
 
-        const activeBerbs = [preBfBlk, preLunchBlk, preDinBlk].filter(b => b && !b.skipped);
-        const berbAvg = activeBerbs.length
-          ? activeBerbs.reduce((acc, b) => acc + getBlockCompletionRatio(b), 0) / activeBerbs.length
+        // 6. Mucosal Shield & Lubrication Cadence — DGL, Slippery Elm & PepZin GI (13%)
+        const mucosalBlocks = [preBfDglBlk, preBfElmBlk, bfBlk, preLunchPrimeBlk, preLunchElmBlk, preDinPrimeBlk, preDinElmBlk, eveningBlk].filter(Boolean);
+        const mucosalAvg = mucosalBlocks.length
+          ? mucosalBlocks.reduce((acc, b) => acc + getBlockCompletionRatio(b), 0) / mucosalBlocks.length
           : 0;
-        const earlyMealPenalty = [preBfBlk, preLunchBlk, preDinBlk].some(b => b && (state.activeTimers || {})[b.id]) ? 0.85 : 1.0;
-        const f6 = Math.round(berbAvg * 100 * earlyMealPenalty);
+        const f6 = Math.round(mucosalAvg * 100);
 
+        // 7. AMPK & Glucose Priming — Berberine + DGL Lead Windows (11%)
+        const primeBlocks = [preLunchPrimeBlk, preDinPrimeBlk].filter(Boolean);
+        const primeAvg = primeBlocks.length
+          ? primeBlocks.reduce((acc, b) => acc + getBlockCompletionRatio(b), 0) / primeBlocks.length
+          : 0;
+        const f7 = Math.round(primeAvg * 100);
+
+        // 8. Topical & Scalp Barrier Cadence (11%)
         const amSkinSteps = (wakeBlk?.steps || []).slice(1);
         const amSkinRatio = amSkinSteps.length ? (amSkinSteps.filter(s => s.done).length / amSkinSteps.length) : wakeRatio;
-        const pmSkinRatio = getBlockCompletionRatio(eveningBlk);
-        const f7 = Math.round(((amSkinRatio * 0.4) + (pmSkinRatio * 0.6)) * 100);
-
-        const lunchRatio = getBlockCompletionRatio(lunchBlk);
+        const pmSkinSteps = (eveningBlk?.steps || []).slice(1);
+        const pmSkinRatio = pmSkinSteps.length ? (pmSkinSteps.filter(s => s.done).length / pmSkinSteps.length) : getBlockCompletionRatio(eveningBlk);
         const rinseRatio = getBlockCompletionRatio(postWkBlk);
-        const f8 = Math.round(((lunchRatio * 0.6) + (rinseRatio * 0.4)) * 100);
+        const f8 = Math.round(((amSkinRatio * 0.35) + (pmSkinRatio * 0.50) + (rinseRatio * 0.15)) * 100);
 
+        // 9. Lipid-Anchored Lunch & 7-Day Protocol Rhythm (7%)
+        const lunchRatio = getBlockCompletionRatio(lunchBlk);
         const weekScores = DAYS.map(d => {
           const blks = (state.schedules[d.id] || []).filter(b => !b.skipped);
           if (!blks.length) return 0;
           return blks.reduce((s, b) => s + getBlockCompletionRatio(b), 0) / blks.length;
         });
         const activeWeekDays = weekScores.filter(v => v > 0);
-        const f9 = activeWeekDays.length ? Math.round((activeWeekDays.reduce((a, b) => a + b, 0) / activeWeekDays.length) * 100) : 0;
+        const weekAvgPct = activeWeekDays.length ? Math.round((activeWeekDays.reduce((a, b) => a + b, 0) / activeWeekDays.length) * 100) : 0;
+        const f9 = Math.round((lunchRatio * 100 * 0.6) + (weekAvgPct * 0.4));
 
         const weightedComposite = Math.min(100, Math.max(0, Math.round(
-          f1 * 0.14 + f2 * 0.12 + f3 * 0.14 + f4 * 0.10 + f5 * 0.12 + f6 * 0.12 + f7 * 0.12 + f8 * 0.07 + f9 * 0.07
+          f1 * 0.14 + f2 * 0.11 + f3 * 0.13 + f4 * 0.09 + f5 * 0.11 + f6 * 0.13 + f7 * 0.11 + f8 * 0.11 + f9 * 0.07
         )));
 
-        const extraBlocks = active.filter(b => !/^blk_\d+_([1-9]|10)$/.test(b.id));
+        const extraBlocks = active.filter(b => !/^blk_\d+_([1-9]|1[0-4])$/.test(b.id));
         let score = weightedComposite;
         if (extraBlocks.length > 0) {
           const extraAvg = Math.round((extraBlocks.reduce((s, b) => s + getBlockCompletionRatio(b), 0) / extraBlocks.length) * 100);
@@ -1026,15 +1116,10 @@
         const avg14 = Math.round(combined14.reduce((a, b) => a + b, 0) / combined14.length);
 
         // Four calm human-readable domain summaries for the Rhythm sheet
-        const fastedVal = Math.round((f1 * 0.7 + getBlockCompletionRatio(bfBlk) * 100 * 0.3));
-        const fastedStarted = wakeRatio > 0 || getBlockCompletionRatio(bfBlk) > 0;
-
-        const glucoseVal = Math.round((f6 * 0.65 + lunchRatio * 100 * 0.35));
-        const glucoseStarted = berbAvg > 0 || lunchRatio > 0;
-
-        const topicalVal = Math.round((f7 * 0.75 + rinseRatio * 100 * 0.25));
+        const mucosalStarted = mucosalAvg > 0;
+        const fastedIronVal = Math.round((f1 * 0.65 + lunchRatio * 100 * 0.35));
+        const fastedIronStarted = wakeRatio > 0 || ironRatio > 0 || lunchRatio > 0;
         const topicalStarted = amSkinRatio > 0 || pmSkinRatio > 0 || rinseRatio > 0;
-
         const recoveryVal = Math.round((f2 * 0.45 + f3 * 0.55));
         const recoveryStarted = dinRatio > 0 || sleepRatio > 0;
 
@@ -1045,15 +1130,15 @@
           doneBlocks,
           totalBlocks,
           windows: [
-            { name: 'Fasted Clearance', status: formatWindowDescriptor(fastedVal, fastedStarted) },
-            { name: 'Glucose & AMPK Priming', status: formatWindowDescriptor(glucoseVal, glucoseStarted) },
-            { name: 'Topical & Scalp Cadence', status: formatWindowDescriptor(topicalVal, topicalStarted) },
+            { name: 'Mucosal Shield & Lubrication', status: formatWindowDescriptor(f6, mucosalStarted) },
+            { name: 'Fasted Clearance & Iron Window', status: formatWindowDescriptor(fastedIronVal, fastedIronStarted) },
+            { name: 'Topical & Scalp Cadence', status: formatWindowDescriptor(f8, topicalStarted) },
             { name: 'Digestion & Sleep Recovery', status: formatWindowDescriptor(recoveryVal, recoveryStarted) }
           ]
         };
       }
 
-      /* Calm, Natural Samantha (en-US) Reward Voice Coaching (Zero Emojis, Zero Jargon) */
+      /* Calm, Natural Samantha (en-US) Reward Voice Coaching */
       function buildCalmVoiceCoaching(block, evalData) {
         const basePrompt = block.voicePrompt || `${block.title} complete.`;
         if (state.dynamicRewardVoice === false) return basePrompt;
@@ -1378,7 +1463,7 @@
             changed = true;
             const msg = t.isScalp
               ? 'Five-minute scalp contact complete. Rinse and dry completely.'
-              : `${t.label} complete. Your meal window is open.`;
+              : `${t.label} complete. Next protocol step is ready.`;
             delete timers[id];
             if (announceExpired) {
               speakPrompt(msg, '', false, 88);
@@ -1614,8 +1699,6 @@
           const steps = block.steps || [], doneSteps = steps.filter(s => s.done).length;
           const timeText = block.isFlex ? 'Afternoon' : `${block.startTime} – ${block.endTime}`;
           const durText = block.isFlex ? 'Flexible Window' : formatDuration(block.startTime, block.endTime);
-          const berberinePill = block.isOptionalBerberine
-            ? `<button type="button" class="berberine-mode-pill ${block.skipped ? '' : 'active-3x'}" data-toggle-berberine="${block.id}">${block.skipped ? '2x/Day — Skipped' : '3x/Day'}</button>` : '';
 
           const timer = (state.activeTimers || {})[block.id];
           const timerHtml = timer ? `
@@ -1637,7 +1720,6 @@
                   <span class="block-time">${timeText}</span>
                   <span class="block-duration">${durText}</span>
                   ${block.isFlex ? '<span class="flex-tag">Flexible</span>' : ''}
-                  ${berberinePill}
                 </div>
                 <h2 class="block-title">${escapeHtml(block.title)}</h2>
                 ${steps.length ? `<div class="block-submeta">${doneSteps} of ${steps.length} steps</div>` : ''}
@@ -1674,8 +1756,10 @@
         if (nextDone) {
           if (block.skipped) block.skipped = false;
           pulseAlignmentRing();
-          if (block.berberineTimerTitle && state.autoStartBerberineTimer !== false) {
-            startTimer(block.id, block.berberineTimerTitle, 20 * 60, false);
+          const tTitle = block.timerTitle || block.berberineTimerTitle;
+          const tSec = block.timerDurationSec || (block.berberineTimerTitle ? 20 * 60 : 0);
+          if (tTitle && tSec > 0 && state.autoStartPreMealTimers !== false) {
+            startTimer(block.id, tTitle, tSec, false);
           }
           const evalAfter = evaluateCircadianRhythm(state.selectedDay);
           const calmPrompt = buildCalmVoiceCoaching(block, evalAfter);
@@ -1700,19 +1784,6 @@
       document.getElementById('routineList').addEventListener('click', (e) => {
         const completeBtn = e.target.closest('[data-complete-id]');
         if (completeBtn) { e.stopPropagation(); toggleBlockComplete(completeBtn.getAttribute('data-complete-id')); return; }
-
-        const berbBtn = e.target.closest('[data-toggle-berberine]');
-        if (berbBtn) {
-          e.stopPropagation();
-          const block = (state.schedules[state.selectedDay] || []).find(b => b.id === berbBtn.getAttribute('data-toggle-berberine'));
-          if (block) {
-            block.skipped = !block.skipped;
-            if (block.skipped && block.completed) { block.completed = false; block.completedAtMs = null; }
-            saveState(); renderAll();
-            showToast(block.skipped ? 'Pre-Breakfast Berberine skipped (2x/Day)' : 'Pre-Breakfast Berberine active (3x/Day)');
-          }
-          return;
-        }
 
         const scalpBtn = e.target.closest('[data-start-scalp-timer]');
         if (scalpBtn) {
@@ -1777,12 +1848,10 @@
         document.getElementById('dynamicRewardVoiceToggle').checked = state.dynamicRewardVoice !== false;
         document.getElementById('chimesToggle').checked = state.chimesEnabled !== false;
         document.getElementById('auditionPhraseInput').value = state.auditionPhrase || '';
-        document.getElementById('autoTimerToggle').checked = state.autoStartBerberineTimer !== false;
-        const optBerb = (state.schedules[state.selectedDay] || []).find(b => b.isOptionalBerberine);
-        document.getElementById('globalBerberine3xToggle').checked = Boolean(optBerb && !optBerb.skipped);
+        document.getElementById('autoTimerToggle').checked = state.autoStartPreMealTimers !== false;
         document.getElementById('applyAllDaysLabel').textContent = "Apply Today's Schedule to All 7 Days";
         document.getElementById('resetTodayLabel').textContent = "Reset Today's Progress";
-        document.getElementById('restoreDefaultsLabel').textContent = "Restore Factory 10-Block Protocol";
+        document.getElementById('restoreDefaultsLabel').textContent = "Restore 14-Block Mucosal & Circadian Protocol";
         document.getElementById('telStorage').textContent = storageBackend;
         const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
         document.getElementById('telMode').textContent = isStandalone ? 'Standalone Web App' : 'Safari Tab';
@@ -1802,21 +1871,10 @@
       });
       document.getElementById('auditionPhraseInput').addEventListener('input', (e) => { state.auditionPhrase = e.target.value; saveState(); });
       document.getElementById('previewVoiceBtn').addEventListener('click', () => {
-        speakPrompt(document.getElementById('auditionPhraseInput').value || 'Fasted Thiotacid protocol complete.', '', true, 92);
+        speakPrompt(document.getElementById('auditionPhraseInput').value || 'Fasted Thiotacid prime complete.', '', true, 92);
       });
 
-      document.getElementById('globalBerberine3xToggle').addEventListener('change', (e) => {
-        const active3x = e.target.checked;
-        DAYS.forEach(d => {
-          (state.schedules[d.id] || []).forEach(b => {
-            if (b.isOptionalBerberine) { b.skipped = !active3x; if (!active3x) { b.completed = false; b.completedAtMs = null; } }
-          });
-        });
-        saveState(); renderAll();
-        showToast(active3x ? '3x/Day Berberine enabled across week' : '2x/Day Berberine set across week');
-      });
-
-      document.getElementById('autoTimerToggle').addEventListener('change', (e) => { state.autoStartBerberineTimer = e.target.checked; saveState(); });
+      document.getElementById('autoTimerToggle').addEventListener('change', (e) => { state.autoStartPreMealTimers = e.target.checked; saveState(); });
 
       document.getElementById('applyAllDaysBtn').addEventListener('click', () => {
         const label = document.getElementById('applyAllDaysLabel');
@@ -1844,11 +1902,12 @@
 
       document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
         const label = document.getElementById('restoreDefaultsLabel');
-        if (!confirmRestoreDefaults) { confirmRestoreDefaults = true; label.textContent = 'Tap Again to Restore Factory Protocol'; return; }
+        if (!confirmRestoreDefaults) { confirmRestoreDefaults = true; label.textContent = 'Tap Again to Restore 14-Block Protocol'; return; }
         confirmRestoreDefaults = false;
         DAYS.forEach(d => { state.schedules[d.id] = buildDefaultDayBlocks(d.id); });
         state.activeTimers = {};
-        saveState(); closeSheets(); renderAll(); showToast('Factory 10-block protocol restored');
+        state.schemaVersion = PROTOCOL_SCHEMA_VERSION;
+        saveState(); closeSheets(); renderAll(); showToast('14-block mucosal & circadian protocol restored');
       });
 
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
